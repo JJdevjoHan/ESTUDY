@@ -10,13 +10,10 @@ import RecentUpdates from '../components/RecentUpdates.jsx';
 import { useRechecks } from '../store/recheckStore.js';
 import { useClassData } from '../store/classStore.js';
 import { TEACHER_ROUTES } from '../routes/teacherPaths.js';
-import {
-  SUBJECT_NAMES,
-  earlyWarningFlags,
-  performanceGroups,
-  recentUpdates,
-} from '../data/teacherMockData.js';
+import useTeacherData from '../hooks/useTeacherData.js';
 import styles from './TeacherDashboardPage.module.css';
+
+
 
 function getGreeting() {
   const hour = new Date().getHours();
@@ -32,6 +29,7 @@ export default function TeacherDashboardPage() {
   const firstName = (user?.fullName || user?.name || 'Teacher').split(' ')[0];
   const { subjects, students } = useClassData();
   const rechecks = useRechecks();
+  const { SUBJECT_NAMES, earlyWarningFlags, performanceGroups, recentUpdates } = useTeacherData();
   const openRechecks = rechecks.filter((r) => r.status === 'in-review').length;
 
   const stats = [
@@ -54,9 +52,9 @@ export default function TeacherDashboardPage() {
             {plural(earlyWarningFlags.length, 'early warning flag')} that need your attention.
           </p>
           <div className={styles.heroActions}>
-            <Link to={TEACHER_ROUTES.REQUESTS} className={styles.heroPrimary}>
-              Review requests
-            </Link>
+            <a href="#recheck-queue" className={styles.heroPrimary}>
+            Review requests
+            </a>
             <Link to={TEACHER_ROUTES.SUBJECTS} className={styles.heroGhost}>
               View students
             </Link>
