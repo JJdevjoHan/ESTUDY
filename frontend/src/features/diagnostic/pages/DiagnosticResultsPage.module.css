@@ -97,3 +97,27 @@
   font-weight: 700;
   text-decoration: none;
 }
+
+.materialList {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.materialLinks {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.materialLinks a {
+  color: #781824;
+  font-weight: 600;
+}
+
+.materialType {
+  margin-left: 8px;
+  color: #7a6a6c;
+  font-size: 0.8rem;
+}
