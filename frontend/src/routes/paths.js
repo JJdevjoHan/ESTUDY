@@ -8,6 +8,7 @@ export const ROUTES = {
   FORGOT_PASSWORD: '/forgot-password',
   RESET_PASSWORD: '/reset-password',
   DASHBOARD_STUDENT: '/student/dashboard',
+  PERFORMANCE_STUDENT: '/student/performance',
   DASHBOARD_TEACHER: '/teacher/dashboard',
   DASHBOARD_ADMIN: '/admin/dashboard',
   DIAGNOSTIC: '/student/diagnostic',

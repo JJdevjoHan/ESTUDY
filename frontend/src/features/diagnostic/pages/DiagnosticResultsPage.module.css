@@ -14,6 +14,7 @@
   color: #ffd27a;
   font-size: 0.8rem;
   font-weight: 700;
+  text-transform: uppercase;
 }
 
 .scoreCard h1 {
@@ -23,6 +24,7 @@
 
 .scoreCard p {
   margin: 0;
+  line-height: 1.5;
 }
 
 .circle {
@@ -59,9 +61,25 @@
   margin: 0 0 16px;
 }
 
+.sectionHeading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sectionHeading h2 {
+  margin-bottom: 16px;
+}
+
+.sectionHeading span {
+  color: #7a6a6c;
+  font-size: 0.8rem;
+}
+
 .topicList {
   display: grid;
-  gap: 16px;
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -76,15 +94,208 @@
 }
 
 .bar {
-  height: 10px;
+  height: 5px;
   overflow: hidden;
-  border-radius: 5px;
+  border-radius: 0;
   background: #eee3e4;
 }
 
 .barFill {
   height: 100%;
   background: #781824;
+}
+
+.studyPlan {
+  margin-top: 20px;
+  padding: 20px;
+  border: 1px solid #e5e9ef;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #251e20;
+}
+
+.planHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 14px;
+}
+
+.planHeader h2 {
+  margin: 0 0 4px;
+  font-size: 1.35rem;
+}
+
+.planHeader p {
+  margin: 0 0 10px;
+  color: #7a6a6c;
+  font-size: 0.88rem;
+}
+
+.planSummary {
+  color: #7a6a6c;
+  font-size: 0.78rem;
+}
+
+.emptyPlan {
+  margin: 0;
+  padding: 18px 10px;
+  color: #7a6a6c;
+  text-align: center;
+}
+
+.examDate {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  font-size: 0.78rem;
+}
+
+.changeDate {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #8f1d2c;
+  font: inherit;
+  cursor: pointer;
+}
+
+.changeDate:hover {
+  text-decoration: underline;
+}
+
+.datePickerLabel {
+  display: grid;
+  gap: 4px;
+  color: #7a6a6c;
+  font-size: 0.72rem;
+}
+
+.datePickerLabel input {
+  padding: 5px;
+  border: 1px solid #e4d8d9;
+  border-radius: 4px;
+  color: #251e20;
+  font: inherit;
+}
+
+.planList {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.planStep {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 88px 132px;
+  align-items: center;
+  gap: 12px;
+  min-height: 54px;
+  padding: 8px 10px;
+  border-radius: 4px;
+  background: #faf8f8;
+}
+
+.currentStep {
+  background: #fff5df;
+}
+
+.stepNumber {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: #eee6e7;
+  color: #8f1d2c;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.currentStep .stepNumber,
+.completedStep {
+  background: #8f1d2c;
+  color: #ffffff;
+}
+
+.stepDetails {
+  min-width: 0;
+}
+
+.stepDetails strong {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 0.86rem;
+}
+
+.stepDetails p {
+  margin: 0;
+  color: #7a6a6c;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.stepSchedule {
+  display: grid;
+  gap: 3px;
+  font-size: 0.72rem;
+}
+
+.stepSchedule span {
+  color: #7a6a6c;
+  font-size: 0.68rem;
+}
+
+.materialButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 6px 10px;
+  border: 1px solid #eadfe0;
+  border-radius: 5px;
+  background: #ffffff;
+  color: #8f1d2c;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+
+.materialButton:hover {
+  background: #f8eeee;
+}
+
+.primaryMaterialButton {
+  border-color: #8f1d2c;
+  background: #8f1d2c;
+  color: #ffffff;
+}
+
+.primaryMaterialButton:hover {
+  background: #741523;
+}
+
+.noMaterial {
+  color: #7a6a6c;
+  font-size: 0.72rem;
+  text-align: center;
+}
+
+.planFooter {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #eee7e7;
+  color: #7a6a6c;
+  font-size: 0.72rem;
 }
 
 .continueLink {
@@ -120,4 +331,53 @@
   margin-left: 8px;
   color: #7a6a6c;
   font-size: 0.8rem;
+}
+
+@media (max-width: 760px) {
+  .planStep {
+    grid-template-columns: 28px minmax(0, 1fr) 88px;
+  }
+
+  .materialButton,
+  .noMaterial {
+    grid-column: 2 / -1;
+    justify-self: start;
+    min-width: 132px;
+  }
+}
+
+@media (max-width: 540px) {
+  .scoreCard {
+    align-items: flex-start;
+    padding: 20px;
+  }
+
+  .circle {
+    width: 82px;
+    height: 82px;
+  }
+
+  .circleNumber {
+    font-size: 1.8rem;
+  }
+
+  .topicCard,
+  .studyPlan {
+    padding: 16px;
+  }
+
+  .sectionHeading,
+  .planHeader,
+  .planFooter {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .examDate {
+    align-items: flex-start;
+  }
+
+  .stepSchedule {
+    grid-column: 2 / -1;
+  }
 }

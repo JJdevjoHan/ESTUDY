@@ -16,7 +16,9 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.csit321G3.powertres.role.user.student.dto.StudentRequest;
+import com.csit321G3.powertres.role.user.student.dto.StudentDashboardResponse;
 import com.csit321G3.powertres.role.user.student.dto.StudentResponse;
+import com.csit321G3.powertres.role.user.student.service.StudentDashboardService;
 import com.csit321G3.powertres.role.user.student.service.StudentService;
 
 @RestController
@@ -25,9 +27,11 @@ import com.csit321G3.powertres.role.user.student.service.StudentService;
 public class StudentController {
 
     private final StudentService service;
+    private final StudentDashboardService dashboardService;
 
-    public StudentController(StudentService service) {
+    public StudentController(StudentService service, StudentDashboardService dashboardService) {
         this.service = service;
+        this.dashboardService = dashboardService;
     }
 
     @PostMapping("/newPostStudent")
@@ -49,6 +53,11 @@ public class StudentController {
     @GetMapping("/getStudentByUser/{userId}")
     public StudentResponse getStudentByUser(@PathVariable Long userId) {
         return service.getByUserId(userId);
+    }
+
+    @GetMapping("/getStudentDashboardByUser/{userId}")
+    public StudentDashboardResponse getStudentDashboardByUser(@PathVariable Long userId) {
+        return dashboardService.getByUserId(userId);
     }
 
     @PutMapping("/putStudent")

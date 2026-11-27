@@ -199,6 +199,25 @@
   gap: 9px;
 }
 
+.performanceLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid #edf0f4;
+  color: #8f1d2c;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.performanceLink:hover {
+  color: #741523;
+  text-decoration: underline;
+}
+
 .emptyState {
   color: #748196;
   font-size: 0.7rem;
