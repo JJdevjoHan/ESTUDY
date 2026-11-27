@@ -12,6 +12,7 @@ import SubjectsPage from './features/teacher/pages/SubjectsPage.jsx';
 import StudentProfilePage from './features/teacher/pages/StudentProfilePage.jsx';
 import { TEACHER_ROUTES } from './features/teacher/routes/teacherPaths.js';
 import StudentDashboardPage from './features/students/pages/StudentDashboardPage.jsx';
+import StudentPerformancePage from './features/students/pages/StudentPerformancePage.jsx';
 import ForgotPasswordPage from './features/auth/AuthenticationPages/ForgotPasswordPage.jsx';
 import ResetPasswordPage from './features/auth/AuthenticationPages/ResetPasswordPage.jsx';
 import DiagnosticResultsPage from './features/diagnostic/pages/DiagnosticResultsPage.jsx';
@@ -54,6 +55,7 @@ function App() {
         <Route element={<RequireRole role={ROLES.STUDENT} />}>
           <Route element={<RequireDiagnostic />}>
             <Route path={ROUTES.DASHBOARD_STUDENT} element={<StudentDashboardPage />} />
+            <Route path={ROUTES.PERFORMANCE_STUDENT} element={<StudentPerformancePage />} />
           </Route>
         </Route>
 
