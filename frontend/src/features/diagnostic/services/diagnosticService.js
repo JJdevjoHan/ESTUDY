@@ -48,3 +48,17 @@ export async function submitDiagnostic(answers) {
   saveUser({ ...user, hasCompletedDiagnostic: true });
   return result;
 }
+
+export async function getMaterialsForTopics(topics) {
+  requireApiUrl();
+  const params = new URLSearchParams();
+  topics.forEach((topic) => params.append('topics', topic));
+  const response = await fetch(`${API_BASE_URL}/material/getMaterialsByTopics?${params}`);
+  return readResponse(response, 'Could not load study materials.');
+}
+
+export async function getAttemptResult(attemptId) {
+  requireApiUrl();
+  const response = await fetch(`${API_BASE_URL}/attempt/getAttempt/${attemptId}`);
+  return readResponse(response, 'Could not load this attempt.');
+}
