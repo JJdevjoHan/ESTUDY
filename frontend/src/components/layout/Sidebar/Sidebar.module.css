@@ -38,6 +38,20 @@
   --sb-shadow: rgba(111, 26, 31, 0.18);
 }
 
+.admin {
+  --sb-bg: linear-gradient(200deg, #7b828c 0%, #5b626c 50%, #3f454e 100%);
+  --sb-text: #ffffff;
+  --sb-hover: rgba(255, 255, 255, 0.16);
+  --sb-divider: rgba(255, 255, 255, 0.2);
+  --sb-active-bg: #ffffff;
+  --sb-active-text: #3f454e;
+  --sb-card-bg: rgba(255, 255, 255, 0.12);
+  --sb-avatar-bg: #e5e7eb;
+  --sb-avatar-text: #374151;
+  --sb-focus: #ffffff;
+  --sb-shadow: rgba(55, 65, 81, 0.2);
+}
+
 .student {
   --sb-bg: linear-gradient(200deg, #ffc94d 0%, #f6a93b 55%, #e08e12 100%);
   --sb-text: #3a1d00;

@@ -14,7 +14,7 @@ export default function RoleSelector({ value, onChange }) {
       <legend className={styles.legend}>I&apos;m joining as a</legend>
 
       <div className={styles.options}>
-        {Object.values(ROLES).map((role) => {
+        {Object.keys(ROLE_CONFIG).map((role) => {
           const { title, description } = ROLE_CONFIG[role];
           const Icon = ROLE_ICONS[role];
           const isSelected = value === role;

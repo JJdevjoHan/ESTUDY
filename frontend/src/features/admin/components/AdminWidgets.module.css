@@ -1,0 +1,168 @@
+/* Same card/table look as the student dashboard, in gray */
+.statCard,
+.panel {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #dfe3e7;
+  border-radius: 9px;
+  background: #ffffff;
+}
+
+.statTopline,
+.panelHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.statTopline {
+  color: #536174;
+  font-size: 0.73rem;
+}
+
+.statIcon,
+.panelIcon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+}
+
+.dark { background: #374151; color: #ffffff; }
+.mid { background: #6b7280; color: #ffffff; }
+.light { background: #9ca3af; color: #ffffff; }
+.panelIconGray { background: #eef0f2; color: #4b5563; }
+
+.statValue {
+  margin-top: 4px;
+  color: #1b2a41;
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.statDetail {
+  margin-top: 5px;
+  color: #748196;
+  font-size: 0.7rem;
+  line-height: 1.4;
+}
+
+.panelHeading { margin-bottom: 10px; }
+
+.panelHeading h2,
+.sectionHeading h2 {
+  margin: 0;
+  color: #1b2a41;
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.panelHeading p,
+.sectionHeading p {
+  margin-top: 2px;
+  color: #748196;
+  font-size: 0.7rem;
+  line-height: 1.4;
+}
+
+.resultsSection {
+  overflow: hidden;
+  border: 1px solid #dfe3e7;
+  border-radius: 9px;
+  background: #ffffff;
+}
+
+.sectionHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px 9px;
+}
+
+.tableScroller { overflow-x: auto; }
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table thead { background: #f6f7f8; }
+
+.table thead th {
+  padding: 8px 11px;
+  color: #64748b;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.table tbody th,
+.table tbody td {
+  padding: 9px 11px;
+  border-top: 1px solid #edf0f2;
+  color: #718096;
+  font-size: 0.7rem;
+}
+
+.table tbody th { color: #24354d; font-weight: 600; }
+.table .scoreCell { color: #24354d; font-weight: 700; }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 20px;
+  font-size: 0.62rem;
+  line-height: 1.3;
+  text-transform: capitalize;
+}
+
+.ok { background: #e6f4ea; color: #1e6b34; }
+.warn { background: #fff0e8; color: #b5471b; }
+.student { background: #e9f2ff; color: #1d5ca9; }
+.teacher { background: #fdecea; color: #a92c2c; }
+.admin { background: #e5e7eb; color: #374151; }
+
+.performanceList {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.performanceLabel {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  color: #24354d;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.progressTrack {
+  overflow: hidden;
+  height: 5px;
+  border-radius: 10px;
+  background: #e5e7eb;
+}
+
+.progressFill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #4b5563;
+}
+
+.emptyState,
+.emptyCell { color: #748196; font-size: 0.7rem; }

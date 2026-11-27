@@ -19,6 +19,9 @@ import DiagnosticResultsPage from './features/diagnostic/pages/DiagnosticResults
 import LogoutPage from './features/auth/AuthenticationPages/LogoutPage.jsx';
 import AssessmentMakerPage from './features/teacher/pages/AssessmentMakerPage.jsx';
 import ProfilePage from './features/profile/pages/ProfilePage.jsx';
+import AdminDashboardPage from './features/admin/pages/AdminDashboardPage.jsx';
+import AdminUsersPage from './features/admin/pages/AdminUsersPage.jsx';
+import { ADMIN_ROUTES } from './features/admin/routes/adminPaths.js';
 
 
 function App() {
@@ -49,6 +52,11 @@ function App() {
           <Route path={TEACHER_ROUTES.STUDENT_PROFILE} element={<StudentProfilePage />} />
           <Route path={TEACHER_ROUTES.ASSESSMENT} element={<AssessmentMakerPage />} />
           
+        </Route>
+
+        <Route element={<RequireRole role={ROLES.ADMIN} />}>
+          <Route path={ADMIN_ROUTES.DASHBOARD} element={<AdminDashboardPage />} />
+          <Route path={ADMIN_ROUTES.USERS} element={<AdminUsersPage />} />
         </Route>
 
         {/* students must finish the diagnostic before the dashboard opens */}
