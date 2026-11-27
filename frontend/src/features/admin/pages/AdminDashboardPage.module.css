@@ -1,0 +1,81 @@
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: #1b2a41;
+}
+
+.welcome {
+  padding-bottom: 12px;
+  border-bottom: 1px solid #dfe3e7;
+}
+
+.eyebrow {
+  margin-bottom: 4px;
+  color: #4b5563;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.welcome h2 {
+  margin: 0;
+  color: #1b2a41;
+  font-size: clamp(1.45rem, 3vw, 1.9rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+
+.welcomeText {
+  margin-top: 5px;
+  color: #69778a;
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.inlineLink {
+  color: #374151;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.contentGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(240px, 0.75fr);
+  align-items: start;
+  gap: 12px;
+}
+
+.loading,
+.error {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid #dfe3e7;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #69778a;
+  font-size: 0.84rem;
+}
+
+.error {
+  border-color: #f1c7cb;
+  background: #fff3f4;
+  color: #a92c2c;
+}
+
+@media (max-width: 1100px) {
+  .statsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .contentGrid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 560px) {
+  .statsGrid { grid-template-columns: 1fr; }
+}

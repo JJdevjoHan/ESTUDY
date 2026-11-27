@@ -139,7 +139,8 @@ public class AuthService {
             case "admin" -> {
                 AdminEntity a = admins.findByUser(user).orElse(null);
                 if (a != null) {
-                    fullName = (a.getFname() + " " + a.getLname()).trim();
+                    fullName = ((a.getFname() == null ? "" : a.getFname()) + " "
+                            + (a.getLname() == null ? "" : a.getLname())).trim();
                 }
             }
             default -> {

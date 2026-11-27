@@ -8,12 +8,20 @@ import useForm from '../../../hooks/useForm.js';
 import { ROLES } from '../../auth/constants/roles.js';
 import * as authService from '../../auth/services/authService.js';
 import StudentProfileSummary from '../../students/components/StudentProfileSummary.jsx';
+import AdminLayout from '../../admin/components/AdminLayout.jsx';
 import TeacherLayout from '../../teacher/components/TeacherLayout.jsx';
 import * as profileService from '../services/profileService.js';
 import styles from './ProfilePage.module.css';
 
 //same page ra tnan
 function Shell({ role, children }) {
+  if (role === ROLES.ADMIN) {
+    return (
+      <AdminLayout activeKey="profile" title="PROFILE">
+        {children}
+      </AdminLayout>
+    );
+  }
   if (role === ROLES.TEACHER) {
     return (
       <TeacherLayout activeKey="profile" title="PROFILE">
@@ -230,6 +238,7 @@ export default function ProfilePage() {
   const role = authService.getCurrentUser?.()?.role;
   const isTeacher = role === ROLES.TEACHER;
   const isStudent = role === ROLES.STUDENT;
+  const isAdmin = role === ROLES.ADMIN;
 
   const [profile, setProfile] = useState(null);
   const [loadError, setLoadError] = useState('');
@@ -287,7 +296,9 @@ export default function ProfilePage() {
               {/*pikas ky ang change pass pd*/}
               <div className={styles.column}>
                 {/* ang setProfile ky e refresh niya ang entire array */}
-                <EditCard profile={profile} isTeacher={isTeacher} onSaved={handleProfileSaved} />
+                {!isAdmin && (
+                  <EditCard profile={profile} isTeacher={isTeacher} onSaved={handleProfileSaved} />
+                )}
                 <PasswordCard />
               </div>
 

@@ -1,0 +1,72 @@
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 0 14px 10px;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tab {
+  padding: 5px 12px;
+  border: 1px solid #d9dde1;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #4b5563;
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.tab:hover { background: #f3f4f6; }
+
+.tabActive,
+.tabActive:hover {
+  border-color: #374151;
+  background: #374151;
+  color: #ffffff;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid #d9dde1;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #6b7280;
+}
+
+.search input {
+  width: 180px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 0.74rem;
+  color: var(--color-text);
+}
+
+.loading,
+.error {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid #dfe3e7;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #69778a;
+  font-size: 0.84rem;
+}
+
+.error {
+  border-color: #f1c7cb;
+  background: #fff3f4;
+  color: #a92c2c;
+}
