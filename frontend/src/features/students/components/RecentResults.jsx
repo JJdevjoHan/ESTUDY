@@ -1,6 +1,9 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ROUTES } from '../../../routes/paths.js'; 
 import { formatScore } from '../data/studentDashboardData.js';
 import styles from './DashboardWidgets.module.css';
+import { getAttemptResult } from '../../diagnostic/services/diagnosticService.js';
 
 function formatDate(dateTaken) {
   if (!dateTaken) return '—';
@@ -11,8 +14,25 @@ function formatDate(dateTaken) {
 }
 
 export default function RecentResults({ results }) {
+  const navigate = useNavigate();
   const [showAll, setShowAll] = useState(false);
+  const [loadingId, setLoadingId] = useState(null);
+  const [error, setError] = useState(''); 
   const visibleResults = showAll ? results : results.slice(0, 4);
+
+   async function viewMaterials(attemptId) {
+    setError('');
+    setLoadingId(attemptId);
+    try {
+      const result = await getAttemptResult(attemptId);
+      navigate(ROUTES.DIAGNOSTIC_RESULTS, { state: { result } });
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoadingId(null);
+    }
+  }
+
 
   return (
     <section className={styles.resultsSection} aria-labelledby="recent-results-heading">
@@ -33,6 +53,8 @@ export default function RecentResults({ results }) {
         )}
       </div>
 
+      {error && <p role="alert">{error}</p>}
+
       <div className={styles.tableScroller}>
         <table className={styles.resultsTable}>
           <thead>
@@ -42,12 +64,13 @@ export default function RecentResults({ results }) {
               <th scope="col">Score</th>
               <th scope="col">Status</th>
               <th scope="col">Date taken</th>
+              <th scope="col">Study materials</th>
             </tr>
           </thead>
           <tbody>
             {visibleResults.length === 0 ? (
               <tr>
-                <td colSpan="5">No assessment attempts yet.</td>
+                <td colSpan="6">No assessment attempts yet.</td>
               </tr>
             ) : (
               visibleResults.map((result) => (
@@ -67,6 +90,16 @@ export default function RecentResults({ results }) {
                     </span>
                   </td>
                   <td>{formatDate(result.dateTaken)}</td>
+                  <td>
+                    <button
+                      className={styles.viewAllButton}
+                      type="button"
+                      onClick={() => viewMaterials(result.attemptId)}
+                      disabled={loadingId === result.attemptId}
+                    >
+                      {loadingId === result.attemptId ? 'Loading…' : 'View materials'}
+                    </button>
+                  </td>
                 </tr>
               ))
             )}

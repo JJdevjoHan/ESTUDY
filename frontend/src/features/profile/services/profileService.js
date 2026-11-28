@@ -29,6 +29,7 @@ function currentUserId() {
 
 //GET /api/user/getProfile/{id}, PUT /putProfile/{id}, PUT /changePassword/{id}
 export const getProfile = () => request(`/user/getProfile/${currentUserId()}`, 'GET');
+export const getStudentRecord = () => request(`/student/getStudentByUser/${currentUserId()}`, 'GET');
 
 export async function updateProfile(values) {
   const profile = await request(`/user/putProfile/${currentUserId()}`, 'PUT', values);

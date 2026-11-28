@@ -4,7 +4,7 @@ import { ROUTES } from '../../../routes/paths.js';
 export const STUDENT_NAV = {
   main: [
     { key: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, to: ROUTES.DASHBOARD_STUDENT },
-    { key: 'performance', label: 'My Performance', icon: TrendingUp },
+    { key: 'performance', label: 'My Performance', icon: TrendingUp, to: ROUTES.PERFORMANCE_STUDENT },
     { key: 'scores', label: 'Scores', icon: Award },
     { key: 'testHub', label: 'Test Hub', icon: BookOpen, to: ROUTES.DIAGNOSTIC },
     { key: 'warnings', label: 'Warnings', icon: Bell },

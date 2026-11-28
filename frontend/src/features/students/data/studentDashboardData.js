@@ -52,6 +52,7 @@ export function getSubjectPerformance(attempts) {
     .map(([subject, scores]) => ({
       subject,
       score: scores.reduce((total, score) => total + score, 0) / scores.length,
+      attemptCount: scores.length,
     }))
     .sort((first, second) => second.score - first.score)
     .map((item, index) => ({

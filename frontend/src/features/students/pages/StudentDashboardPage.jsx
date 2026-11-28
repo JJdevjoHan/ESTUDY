@@ -4,7 +4,6 @@ import useCurrentUser from '../../../hooks/useCurrentUser.js';
 import DashboardStatCard from '../components/DashboardStatCard.jsx';
 import PerformanceSummary from '../components/PerformanceSummary.jsx';
 import RecentResults from '../components/RecentResults.jsx';
-import StudentProfileSummary from '../components/StudentProfileSummary.jsx';
 import {
   getDashboardStats,
   getRecentResults,
@@ -43,14 +42,14 @@ export default function StudentDashboardPage() {
           <p className={styles.eyebrow}>Student dashboard</p>
           <h1>Welcome, {displayName}</h1>
           <p className={styles.welcomeText}>
-            Review your student profile and assessment results from your learning history.
+            Review your recent results and subject performance from your learning history.
           </p>
         </header>
 
         {error ? (
-          <p role="alert">{error}</p>
+          <p className={styles.error} role="alert">{error}</p>
         ) : !dashboard ? (
-          <p role="status">Loading your student dashboard…</p>
+          <p className={styles.loading} role="status">Loading your student dashboard…</p>
         ) : (
           <>
             <section className={styles.statsGrid} aria-label="Your student summary">
@@ -59,11 +58,9 @@ export default function StudentDashboardPage() {
               ))}
             </section>
 
-            <RecentResults results={getRecentResults(attempts)} />
-
-            <div className={styles.bottomGrid}>
+            <div className={styles.contentGrid}>
+              <RecentResults results={getRecentResults(attempts)} />
               <PerformanceSummary performance={getSubjectPerformance(attempts)} />
-              <StudentProfileSummary student={student} schoolId={user?.studentNumber} />
             </div>
           </>
         )}

@@ -7,12 +7,21 @@ import StudentLayout from '../../../components/layout/StudentLayout/StudentLayou
 import useForm from '../../../hooks/useForm.js';
 import { ROLES } from '../../auth/constants/roles.js';
 import * as authService from '../../auth/services/authService.js';
+import StudentProfileSummary from '../../students/components/StudentProfileSummary.jsx';
+import AdminLayout from '../../admin/components/AdminLayout.jsx';
 import TeacherLayout from '../../teacher/components/TeacherLayout.jsx';
 import * as profileService from '../services/profileService.js';
 import styles from './ProfilePage.module.css';
 
 //same page ra tnan
 function Shell({ role, children }) {
+  if (role === ROLES.ADMIN) {
+    return (
+      <AdminLayout activeKey="profile" title="PROFILE">
+        {children}
+      </AdminLayout>
+    );
+  }
   if (role === ROLES.TEACHER) {
     return (
       <TeacherLayout activeKey="profile" title="PROFILE">
@@ -34,15 +43,14 @@ function InfoRow({ label, value }) {
 }
 
 function detailRows(profile, isTeacher) {
-  const common = [
-    [isTeacher ? 'Teacher ID' : 'Student ID', profile.studentNumber],
+  const identityRows = [
     ['First name', profile.firstName],
     ['Last name', profile.lastName],
     ['Email', profile.email],
   ];
   return isTeacher
-    ? [...common, ['Department', profile.department]]
-    : [...common, ['Year level', profile.yearLevel], ['Section', profile.section]];
+    ? [['Teacher ID', profile.studentNumber], ...identityRows, ['Department', profile.department]]
+    : identityRows;
 }
 
 // LEFT card: only the details that sign-up did not ask for.
@@ -229,9 +237,13 @@ function PasswordCard() {
 export default function ProfilePage() {
   const role = authService.getCurrentUser?.()?.role;
   const isTeacher = role === ROLES.TEACHER;
+  const isStudent = role === ROLES.STUDENT;
+  const isAdmin = role === ROLES.ADMIN;
 
   const [profile, setProfile] = useState(null);
   const [loadError, setLoadError] = useState('');
+  const [student, setStudent] = useState(null);
+  const [studentError, setStudentError] = useState('');
 
   useEffect(() => {
     let cancelled = false;
@@ -243,10 +255,29 @@ export default function ProfilePage() {
       .catch((e) => {
         if (!cancelled) setLoadError(e.message);
       });
+    if (isStudent) {
+      profileService
+        .getStudentRecord()
+        .then((data) => {
+          if (!cancelled) setStudent(data);
+        })
+        .catch((e) => {
+          if (!cancelled) setStudentError(e.message);
+        });
+    }
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [isStudent]);
+
+  const handleProfileSaved = (updated) => {
+    setProfile(updated);
+    if (isStudent) {
+      setStudent((current) =>
+        current ? { ...current, yearLevel: updated.yearLevel, section: updated.section } : current
+      );
+    }
+  };
 
   return (
     <Shell role={role}>
@@ -265,17 +296,30 @@ export default function ProfilePage() {
               {/*pikas ky ang change pass pd*/}
               <div className={styles.column}>
                 {/* ang setProfile ky e refresh niya ang entire array */}
-                <EditCard profile={profile} isTeacher={isTeacher} onSaved={setProfile} />
+                {!isAdmin && (
+                  <EditCard profile={profile} isTeacher={isTeacher} onSaved={handleProfileSaved} />
+                )}
                 <PasswordCard />
               </div>
 
               {/*right sya na display*/}
-              <section className={styles.card} aria-labelledby="profile-details">
-                <h2 id="profile-details" className={styles.cardLabel}>Profile details</h2>
-                {detailRows(profile, isTeacher).map(([label, value]) => (
-                  <InfoRow key={label} label={label} value={value} />
-                ))}
-              </section>
+              <div className={styles.column}>
+                <section className={styles.card} aria-labelledby="profile-details">
+                  <h2 id="profile-details" className={styles.cardLabel}>Profile details</h2>
+                  {detailRows(profile, isTeacher).map(([label, value]) => (
+                    <InfoRow key={label} label={label} value={value} />
+                  ))}
+                </section>
+                {isStudent && studentError && (
+                  <p className={styles.error} role="alert">{studentError}</p>
+                )}
+                {isStudent && !student && !studentError && (
+                  <p className={styles.muted} role="status">Loading student details…</p>
+                )}
+                {isStudent && student && (
+                  <StudentProfileSummary student={student} schoolId={profile.studentNumber} />
+                )}
+              </div>
             </div>
           </>
         )}

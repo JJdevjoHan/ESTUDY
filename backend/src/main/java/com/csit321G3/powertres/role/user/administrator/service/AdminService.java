@@ -2,7 +2,9 @@ package com.csit321G3.powertres.role.user.administrator.service;
 
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.csit321G3.powertres.role.user.administrator.repository.AdminRepository;
 import com.csit321G3.powertres.role.user.administrator.entity.AdminEntity;
@@ -29,7 +31,8 @@ public class AdminService {
 
     // U - Update
     public AdminEntity putAdmin(int id, AdminEntity newAdminDetails) {
-        AdminEntity admin = arepo.findById(id).get();
+        AdminEntity admin = arepo.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Administrator not found"));
         admin.setFname(newAdminDetails.getFname());
         admin.setLname(newAdminDetails.getLname());
         admin.setAccesslevel(newAdminDetails.getAccesslevel());

@@ -1,4 +1,6 @@
-import { ChartNoAxesColumnIncreasing } from 'lucide-react';
+import { ArrowRight, ChartNoAxesColumnIncreasing } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ROUTES } from '../../../routes/paths.js';
 import { formatScore } from '../data/studentDashboardData.js';
 import styles from './DashboardWidgets.module.css';
 
@@ -39,6 +41,10 @@ export default function PerformanceSummary({ performance }) {
           </li>
         ))}
       </ul>
+      <Link to={ROUTES.PERFORMANCE_STUDENT} className={styles.performanceLink}>
+        View full performance
+        <ArrowRight size={14} aria-hidden="true" />
+      </Link>
     </section>
   );
 }
