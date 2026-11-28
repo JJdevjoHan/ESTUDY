@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
-import { Link, Navigate, useLocation } from 'react-router-dom';
+import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import StudentLayout from '../../../components/layout/StudentLayout/StudentLayout.jsx';
 import useCurrentUser from '../../../hooks/useCurrentUser.js';
 import { ROUTES } from '../../../routes/paths.js';
-import { DIAGNOSTIC_SUBJECT, getMaterialsForTopics } from '../services/diagnosticService.js';
+import { DIAGNOSTIC_SUBJECT, getAttemptResult, getMaterialsForTopics } from '../services/diagnosticService.js';
 import styles from './DiagnosticResultsPage.module.css';
 
 
 const WEAK_BELOW = 60;
 const STUDY_MINUTES = 30;
+const LAST_ATTEMPT_KEY = 'lastDiagnosticAttemptId';
 
 
 const percent = (correct, total) => (total ? Math.round((correct / total) * 10000) / 100 : 0);
@@ -61,13 +62,33 @@ function formatStudyDate(date) {
   }).format(date);
 }
 
+function getStoredAttemptId() {
+  try {
+    return sessionStorage.getItem(LAST_ATTEMPT_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function saveStoredAttemptId(attemptId) {
+  if (!attemptId) return;
+  try {
+    sessionStorage.setItem(LAST_ATTEMPT_KEY, String(attemptId));
+  } catch {
+    return;
+  }
+}
+
 export default function DiagnosticResultsPage() {
   const { user } = useCurrentUser();
   const { state } = useLocation();
-  const result = state?.result;
+  const [searchParams] = useSearchParams();
+  const attemptIdFromUrl = searchParams.get('attemptId');
+  const routeResult = state?.result ?? null;
+  const fallbackAttemptId = routeResult ? null : attemptIdFromUrl || getStoredAttemptId();
 
-  const [materials, setMaterials] = useState([]);
-  const [materialsError, setMaterialsError] = useState('');
+  const [fetchedAttempt, setFetchedAttempt] = useState({ id: null, result: null, error: '' });
+  const [materialsState, setMaterialsState] = useState({ result: null, items: [], error: '' });
   const [examDate, setExamDate] = useState(() => {
     const date = new Date();
     date.setDate(date.getDate() + 14);
@@ -77,18 +98,78 @@ export default function DiagnosticResultsPage() {
   const [completion, setCompletion] = useState({ result: null, topics: [] });
 
   useEffect(() => {
+    saveStoredAttemptId(routeResult?.attemptId);
+  }, [routeResult]);
+
+  useEffect(() => {
+    if (routeResult || !fallbackAttemptId) return undefined;
+    let cancelled = false;
+    getAttemptResult(fallbackAttemptId)
+      .then((data) => {
+        if (!cancelled) {
+          saveStoredAttemptId(data?.attemptId);
+          setFetchedAttempt({ id: fallbackAttemptId, result: data, error: '' });
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setFetchedAttempt({ id: fallbackAttemptId, result: null, error: err.message });
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [routeResult, fallbackAttemptId]);
+
+  const hasLoadedFallback = Boolean(fallbackAttemptId) && fetchedAttempt.id === fallbackAttemptId;
+  const isLoadingResult = !routeResult && Boolean(fallbackAttemptId) && !hasLoadedFallback;
+  const resultError = !routeResult && hasLoadedFallback ? fetchedAttempt.error : '';
+  const result = routeResult ?? (hasLoadedFallback ? fetchedAttempt.result : null);
+
+  useEffect(() => {
     const weak = weakTopicsOf(result);
-    if (weak.length === 0) return;
+    if (weak.length === 0) return undefined;
+    let cancelled = false;
     getMaterialsForTopics(weak)
-      .then(setMaterials)
-      .catch((err) => setMaterialsError(err.message));
+      .then((data) => {
+        if (!cancelled) {
+          setMaterialsState({ result, items: data, error: '' });
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setMaterialsState({ result, items: [], error: err.message });
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [result]);
+
+  const materials = materialsState.result === result ? materialsState.items : [];
+  const materialsError = materialsState.result === result ? materialsState.error : '';
+
+  if (isLoadingResult) {
+    return (
+      <StudentLayout sidebarLocked={!user?.hasCompletedDiagnostic}>
+        <p role="status">Loading your results…</p>
+      </StudentLayout>
+    );
+  }
+
+  if (resultError) {
+    return (
+      <StudentLayout sidebarLocked={!user?.hasCompletedDiagnostic}>
+        <p role="alert">{resultError}</p>
+      </StudentLayout>
+    );
+  }
 
   if (!result) return <Navigate to={ROUTES.DIAGNOSTIC} replace />;
 
   const { correct, total, score, byTopic } = result;
   const subject = result.subject || DIAGNOSTIC_SUBJECT;
-  const topics = Object.entries(byTopic);
+  const topics = Object.entries(byTopic ?? {});
   const weakTopics = weakTopicsOf(result);
   const studyDates = createStudyDates(weakTopics.length, examDate);
   const masteredCount = topics.length - weakTopics.length;
