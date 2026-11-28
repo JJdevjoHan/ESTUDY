@@ -1,52 +1,101 @@
 import { useSyncExternalStore } from 'react';
-import { fetchTeacherData } from '../services/teacherApi.js';
 
-// Demo only. Saves the teacher's changes in this browser until the backend exists.
-const STORAGE_KEY = 'teacherRecheckUpdates';
+import { API_BASE_URL } from '../../../config/api.js';
+import { getCurrentUser } from '../../auth/services/authService.js';
+
+// Re-check requests now come from the backend (/api/recheck/...).
+// The teacher pages still use the same two things: useRechecks() and updateRecheck().
+
+const POLL_MS = 15000;
+
 const listeners = new Set();
+let snapshot = [];
+let timer = null;
 
-function loadUpdates() {
+const shortDate = (value) =>
+  value ? new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : null;
+
+// backend response -> the shape the teacher pages already use
+function toRequest(r) {
+  const resolved = r.status !== 'Pending';
+  return {
+    id: r.requestId,
+    studentId: r.studentId,
+    student: r.studentName,
+    subject: r.subject,
+    activity: `${r.subject} assessment`,
+    question: r.questions || 'Whole assessment',
+    date: shortDate(r.dateRequested),
+    reason: r.reason,
+    answer: `Score: ${r.correct}/${r.total} (${r.score}%)`,
+    status: resolved ? 'resolved' : 'in-review',
+    outcome: r.status === 'Approved' ? 'approved' : r.status === 'Rejected' ? 'declined' : null,
+    note: r.teacherNote ?? '',
+    resolvedOn: shortDate(r.dateResolved),
+  };
+}
+
+function notify() {
+  listeners.forEach((listener) => listener());
+}
+
+export async function refreshRechecks() {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? {};
+    const response = await fetch(`${API_BASE_URL}/recheck/getAllRechecks`);
+    if (!response.ok) return;
+    const data = await response.json();
+    if (Array.isArray(data)) {
+      snapshot = data.map(toRequest);
+      notify();
+    }
   } catch {
-    return {};
+    // backend offline: keep showing what we already have
   }
 }
 
-let requests = [];
-
-function buildList(updates) {
-  return requests.map((request) => ({ ...request, ...updates[request.id] }));
-}
-
-let updates = loadUpdates();
-let snapshot = buildList(updates);
-
-fetchTeacherData()
-  .then((data) => {
-    requests = data.recheckRequests;
-    snapshot = buildList(updates);
-    listeners.forEach((listener) => listener());
-  })
-  .catch(() => {});
-
 function subscribe(listener) {
   listeners.add(listener);
-  return () => listeners.delete(listener);
+  if (listeners.size === 1) {
+    refreshRechecks();
+    timer = setInterval(refreshRechecks, POLL_MS);
+  }
+  return () => {
+    listeners.delete(listener);
+    if (listeners.size === 0) {
+      clearInterval(timer);
+      timer = null;
+    }
+  };
 }
 
-/** All re-check requests with the teacher's changes. Updates on every page at once. */
+/** All re-check requests, newest first. Reloads while a teacher page is open. */
 export function useRechecks() {
   return useSyncExternalStore(subscribe, () => snapshot);
 }
 
-export function updateRecheck(id, changes) {
-  updates = { ...updates, [id]: { ...updates[id], ...changes } };
-  snapshot = buildList(updates);
+/** Approve, decline or reopen a request and save it in the backend. */
+export async function updateRecheck(id, changes) {
+  // show the change right away
+  snapshot = snapshot.map((request) => (request.id === id ? { ...request, ...changes } : request));
+  notify();
+
+  const status =
+    changes.status === 'in-review' ? 'Pending' : changes.outcome === 'approved' ? 'Approved' : 'Rejected';
+
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updates));
+    await fetch(`${API_BASE_URL}/recheck/reviewRecheck/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        status,
+        note: changes.note ?? null,
+        teacherUserId: getCurrentUser()?.userId ?? null,
+      }),
+    });
   } catch {
-    // Storage is not available. The change still works until refresh.
+    // handled by the reload below
   }
-  listeners.forEach((listener) => listener());
+
+  // always reload, so the screen shows what was really saved (and undoes the change if saving failed)
+  await refreshRechecks();
 }

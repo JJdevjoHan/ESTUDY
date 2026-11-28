@@ -150,7 +150,7 @@ export default function RequestQueuePage() {
               <p className={styles.blockLabel}>Student's reason</p>
               <p className={styles.blockText}>{selected.reason}</p>
 
-              <p className={styles.blockLabel}>Student's answer</p>
+              <p className={styles.blockLabel}>Attempt result</p>
               <p className={styles.blockText}>{selected.answer}</p>
 
               {isResolved ? (
