@@ -16,6 +16,7 @@ import com.csit321G3.powertres.attempt.entity.AttemptDetailEntity;
 import com.csit321G3.powertres.attempt.entity.AttemptEntity;
 import com.csit321G3.powertres.attempt.repository.AttemptDetailRepository;
 import com.csit321G3.powertres.attempt.repository.AttemptRepository;
+import com.csit321G3.powertres.recheck.repository.RecheckRequestRepository;
 import com.csit321G3.powertres.question.entity.QuestionEntity;
 import com.csit321G3.powertres.question.repository.QuestionRepository;
 import com.csit321G3.powertres.role.user.UserProfile;
@@ -31,14 +32,17 @@ public class AttemptService {
     private final QuestionRepository questions;
     private final StudentRepository students;
     private final UserRepository users;
+    private final RecheckRequestRepository rechecks;
 
     public AttemptService(AttemptRepository attempts, AttemptDetailRepository details,
-                          QuestionRepository questions, StudentRepository students, UserRepository users) {
+                          QuestionRepository questions, StudentRepository students, UserRepository users,
+                          RecheckRequestRepository rechecks) {
         this.attempts = attempts;
         this.details = details;
         this.questions = questions;
         this.students = students;
         this.users = users;
+        this.rechecks = rechecks;
     }
 
     @Transactional
@@ -125,6 +129,7 @@ public class AttemptService {
         if (!attempts.existsById(attemptId)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Attempt not found");
         }
+        rechecks.deleteByAttemptAttemptId(attemptId);   // recheck requests point at the attempt
         details.deleteByAttemptAttemptId(attemptId);
         attempts.deleteById(attemptId);
     }

@@ -8,6 +8,10 @@ import {
   getSubjectPerformance,
 } from '../data/studentDashboardData.js';
 import { getStudentDashboard } from '../services/studentDashboardService.js';
+import { getStudentRechecks } from '../services/recheckService.js';
+import MyRecheckRequests from '../components/MyRecheckRequests.jsx';
+import RecheckAction from '../components/RecheckAction.jsx';
+import RecheckModal from '../components/RecheckModal.jsx';
 import styles from './StudentPerformancePage.module.css';
 
 function formatDate(value, options = { dateStyle: 'medium' }) {
@@ -141,6 +145,9 @@ export default function StudentPerformancePage() {
   const [dashboard, setDashboard] = useState(null);
   const [error, setError] = useState('');
   const [selectedSubject, setSelectedSubject] = useState('all');
+  const [rechecks, setRechecks] = useState([]);
+  const [recheckError, setRecheckError] = useState('');
+  const [recheckAttempt, setRecheckAttempt] = useState(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -152,6 +159,26 @@ export default function StudentPerformancePage() {
 
     return () => controller.abort();
   }, [user?.userId]);
+
+  const studentId = dashboard?.student?.studentId;
+
+  useEffect(() => {
+    if (!studentId) return undefined;
+    const controller = new AbortController();
+    getStudentRechecks(studentId, { signal: controller.signal })
+      .then(setRechecks)
+      .catch((loadError) => {
+        if (loadError.name !== 'AbortError') setRecheckError(loadError.message);
+      });
+
+    return () => controller.abort();
+  }, [studentId]);
+
+  // newest request per attempt (the backend sends them newest first)
+  const latestRecheckByAttempt = new Map();
+  rechecks.forEach((item) => {
+    if (!latestRecheckByAttempt.has(item.attemptId)) latestRecheckByAttempt.set(item.attemptId, item);
+  });
 
   const attempts = dashboard?.attempts ?? [];
   const displayedAttempts = selectedSubject === 'all'
@@ -370,12 +397,13 @@ export default function StudentPerformancePage() {
                       <th scope="col">Score</th>
                       <th scope="col">Status</th>
                       <th scope="col">Date taken</th>
+                      <th scope="col">Recheck</th>
                     </tr>
                   </thead>
                   <tbody>
                     {recentAttempts.length === 0 ? (
                       <tr>
-                        <td colSpan="5">
+                        <td colSpan="6">
                           {selectedSubject === 'all'
                             ? 'No assessment attempts yet.'
                             : `No ${selectedSubject} assessment attempts yet.`}
@@ -392,13 +420,34 @@ export default function StudentPerformancePage() {
                           </span>
                         </td>
                         <td>{formatDate(attempt.dateTaken)}</td>
+                        <td>
+                          <RecheckAction
+                            attempt={attempt}
+                            request={latestRecheckByAttempt.get(attempt.attemptId)}
+                            onRequest={setRecheckAttempt}
+                          />
+                        </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
             </section>
+
+            <MyRecheckRequests requests={rechecks} error={recheckError} />
           </>
+        )}
+
+        {recheckAttempt && (
+          <RecheckModal
+            attempt={recheckAttempt}
+            studentId={studentId}
+            onClose={() => setRecheckAttempt(null)}
+            onCreated={(created) => {
+              setRechecks((current) => [created, ...current]);
+              setRecheckAttempt(null);
+            }}
+          />
         )}
       </div>
     </StudentLayout>
