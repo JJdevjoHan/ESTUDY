@@ -1,20 +1,129 @@
+import { useState, useEffect, useRef, useMemo, useCallback, memo } from 'react';
 import { updateRecheck } from '../store/recheckStore.js';
 import styles from './DashboardWidgets.module.css';
 
+const draftKey = (id) => `recheckNote-${id}`;
+
+const today = () =>
+  new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+const RecheckItem = memo(function RecheckItem({ req, onResolve, onReopen }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [note, setNote] = useState(() => localStorage.getItem(draftKey(req.id)) ?? '');
+  const noteRef = useRef(null);
+
+  useEffect(() => {
+    if (isOpen && noteRef.current) noteRef.current.focus();
+  }, [isOpen]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (note) localStorage.setItem(draftKey(req.id), note);
+      else localStorage.removeItem(draftKey(req.id));
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [note, req.id]);
+
+  function decide(outcome) {
+    onResolve(req.id, outcome, note.trim());
+    setNote('');
+    setIsOpen(false);
+  }
+
+  const isResolved = req.status === 'resolved';
+
+  return (
+    <li className={styles.item} data-status={req.status}>
+      <span className={`${styles.avatar} ${styles.avatarSoft}`} aria-hidden="true">
+        {req.student.charAt(0)}
+      </span>
+      <div className={styles.itemBody}>
+        <p className={styles.itemTitle}>
+          {req.activity} · {req.question}
+        </p>
+        <p className={styles.itemText}>
+          {req.student} · {req.date}
+        </p>
+      </div>
+      <div className={styles.itemSide}>
+        <span className={styles.pill} data-status={req.status}>
+          {isResolved ? 'Resolved' : 'In Review'}
+        </span>
+        <button type="button" className={styles.ghostBtn} onClick={() => setIsOpen((prev) => !prev)}>
+          {isOpen ? 'Hide' : isResolved ? 'View' : 'Review'}
+        </button>
+      </div>
+
+      {isOpen && (
+        <div className={styles.review}>
+          <p className={styles.reviewLabel}>Student's reason</p>
+          <p className={styles.reviewText}>{req.reason}</p>
+          <p className={styles.reviewLabel}>Attempt result</p>
+          <p className={styles.reviewText}>{req.answer}</p>
+
+          {isResolved ? (
+            <>
+              <p className={styles.reviewLabel}>Decision</p>
+              <p className={styles.reviewText}>
+                {req.outcome === 'approved' ? 'Approved. Score was re-checked' : 'Original score kept'}
+                {req.resolvedOn ? ` on ${req.resolvedOn}` : ''}
+                {req.note ? `\n${req.note}` : ''}
+              </p>
+              <div className={styles.reviewActions}>
+                <button type="button" className={styles.ghostBtn} onClick={() => onReopen(req.id)}>
+                  Reopen
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <label className={styles.reviewLabel} htmlFor={`note-${req.id}`}>
+                Note to student (optional)
+              </label>
+              <textarea
+                id={`note-${req.id}`}
+                ref={noteRef}
+                className={styles.noteBox}
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                placeholder="Explain your decision"
+              />
+              <div className={styles.reviewActions}>
+                <button type="button" className={styles.solidBtn} onClick={() => decide('approved')}>
+                  Approve re-check
+                </button>
+                <button type="button" className={styles.ghostBtn} onClick={() => decide('declined')}>
+                  Keep original score
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+    </li>
+  );
+});
+
 export default function RecheckRequests({ requests }) {
-  const open = requests.filter((r) => r.status === 'in-review').length;
+  const [search, setSearch] = useState('');
 
-  const resolve = (id, outcome) => {
-    updateRecheck(id, {
-      status: 'resolved',
-      outcome,
-      resolvedOn: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-    });
-  };
+  const open = useMemo(
+    () => requests.filter((r) => r.status === 'in-review').length,
+    [requests]
+  );
 
-  const reopen = (id) => {
+  const filtered = useMemo(
+    () => requests.filter((r) => (r.student ?? '').toLowerCase().includes(search.toLowerCase())),
+    [requests, search]
+  );
+
+  const handleResolve = useCallback((id, outcome, note) => {
+    updateRecheck(id, { status: 'resolved', outcome, note, resolvedOn: today() });
+  }, []);
+
+  const handleReopen = useCallback((id) => {
     updateRecheck(id, { status: 'in-review', outcome: null, note: '', resolvedOn: null });
-  };
+  }, []);
 
   return (
     <section id="recheck-queue" className={styles.panel}>
@@ -25,42 +134,19 @@ export default function RecheckRequests({ requests }) {
         </span>
       </div>
 
+      <input
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        placeholder="Search by student"
+        className={styles.search}
+      />
+
       {requests.length === 0 && <p className={styles.itemText}>No re-check requests.</p>}
+      {requests.length > 0 && filtered.length === 0 && <p className={styles.itemText}>No match found.</p>}
 
       <ul className={styles.list}>
-        {requests.map((req) => (
-          <li key={req.id} className={styles.item} data-status={req.status}>
-            <span className={`${styles.avatar} ${styles.avatarSoft}`} aria-hidden="true">
-              {req.student.charAt(0)}
-            </span>
-            <div className={styles.itemBody}>
-              <p className={styles.itemTitle}>
-                {req.activity} · {req.question}
-              </p>
-              <p className={styles.itemText}>
-                {req.student} · {req.date}
-              </p>
-            </div>
-            <div className={styles.itemSide}>
-              <span className={styles.pill} data-status={req.status}>
-                {req.status === 'resolved' ? 'Resolved' : 'In Review'}
-              </span>
-              {req.status === 'resolved' ? (
-                <button type="button" className={styles.ghostBtn} onClick={() => reopen(req.id)}>
-                  Reopen
-                </button>
-              ) : (
-                <>
-                  <button type="button" className={styles.ghostBtn} onClick={() => resolve(req.id, 'approved')}>
-                    Approve
-                  </button>
-                  <button type="button" className={styles.ghostBtn} onClick={() => resolve(req.id, 'declined')}>
-                    Decline
-                  </button>
-                </>
-              )}
-            </div>
-          </li>
+        {filtered.map((req) => (
+          <RecheckItem key={req.id} req={req} onResolve={handleResolve} onReopen={handleReopen} />
         ))}
       </ul>
     </section>

@@ -202,3 +202,82 @@
   font-weight: 800;
   color: var(--color-heading);
 }
+
+/* Recheck review */
+.search {
+  width: 100%;
+  height: 38px;
+  margin-bottom: 12px;
+  padding: 0 12px;
+  border: 1px solid #eadfd9;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 0.85rem;
+  outline: none;
+}
+
+.search:focus,
+.noteBox:focus {
+  border-color: #e45742;
+}
+
+.review {
+  flex: 0 0 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid #f0e6e1;
+}
+
+.reviewLabel {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.reviewText {
+  font-size: 0.85rem;
+  color: var(--color-text);
+  white-space: pre-wrap;
+}
+
+.noteBox {
+  width: 100%;
+  min-height: 70px;
+  padding: 8px 10px;
+  border: 1px solid #eadfd9;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 0.85rem;
+  resize: vertical;
+  outline: none;
+}
+
+.reviewActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.solidBtn {
+  padding: 6px 12px;
+  border: 1px solid #972828;
+  border-radius: 8px;
+  background: #972828;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.solidBtn:hover {
+  background: #7a1f1f;
+}
+
+[data-large='true'] .itemTitle { font-size: 1.05rem; }
+[data-large='true'] .itemText { font-size: 0.95rem; }
+[data-large='true'] .reviewText { font-size: 1rem; }
+
