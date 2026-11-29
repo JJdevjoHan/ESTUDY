@@ -12,7 +12,7 @@ import { useClassData } from '../store/classStore.js';
 import { TEACHER_ROUTES } from '../routes/teacherPaths.js';
 import useTeacherData from '../hooks/useTeacherData.js';
 import styles from './TeacherDashboardPage.module.css';
-
+import { useMemo } from 'react';
 
 
 function getGreeting() {
@@ -29,15 +29,23 @@ export default function TeacherDashboardPage() {
   const firstName = (user?.fullName || user?.name || 'Teacher').split(' ')[0];
   const { subjects, students } = useClassData();
   const rechecks = useRechecks();
-  const { SUBJECT_NAMES, earlyWarningFlags, performanceGroups, recentUpdates } = useTeacherData();
-  const openRechecks = rechecks.filter((r) => r.status === 'in-review').length;
+    const { SUBJECT_NAMES, earlyWarningFlags, performanceGroups, recentUpdates, loading, error } =
+    useTeacherData();
 
-  const stats = [
-    { key: 'students', icon: Users, value: students.length, label: 'Total Students', color: '#eb7f31' },
-    { key: 'subjects', icon: BookOpen, value: subjects.length, label: 'Active Subjects', color: '#d98a00' },
-    { key: 'flags', icon: AlertTriangle, value: earlyWarningFlags.length, label: 'Early Warning Flags', color: '#e45742' },
-    { key: 'rechecks', icon: FileSearch, value: openRechecks, label: 'Re-check Requests', color: '#972828' },
-  ];
+  const openRechecks = useMemo(
+    () => rechecks.filter((r) => r.status === 'in-review').length,
+    [rechecks]
+  );
+
+  const stats = useMemo(
+    () => [
+      { key: 'students', icon: Users, value: students.length, label: 'Total Students', color: '#eb7f31' },
+      { key: 'subjects', icon: BookOpen, value: subjects.length, label: 'Active Subjects', color: '#d98a00' },
+      { key: 'flags', icon: AlertTriangle, value: earlyWarningFlags.length, label: 'Early Warning Flags', color: '#e45742' },
+      { key: 'rechecks', icon: FileSearch, value: openRechecks, label: 'Re-check Requests', color: '#972828' },
+    ],
+    [students.length, subjects.length, earlyWarningFlags.length, openRechecks]
+  );
 
   return (
     <TeacherLayout activeKey="dashboard" title="DASHBOARD">
@@ -67,7 +75,8 @@ export default function TeacherDashboardPage() {
           ))}
         </div>
       </section>
-
+            {loading && <p className={styles.note}>Loading dashboard...</p>}
+      {error && <p className={styles.note}>{error}</p>}
       <div className={styles.content}>
         <div className={styles.column}>
           <EarlyWarningFlags flags={earlyWarningFlags} />
