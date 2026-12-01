@@ -128,7 +128,9 @@
 
 .actionContainer {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
+  gap: 12px;
   margin-top: 28px;
 }
 
@@ -142,6 +144,26 @@
   font-weight: 700;
   cursor: pointer;
   box-shadow: 0 3px 8px rgba(143, 29, 44, 0.45);
+}
+
+.secondaryButton {
+  padding: 14px 32px;
+  border: 2px solid #8f1d2c;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #8f1d2c;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.secondaryButton:hover {
+  background: #f8eeee;
+}
+
+.secondaryButton:focus-visible {
+  outline: 3px solid #8f1d2c;
+  outline-offset: 3px;
 }
 
 .startButton:hover {

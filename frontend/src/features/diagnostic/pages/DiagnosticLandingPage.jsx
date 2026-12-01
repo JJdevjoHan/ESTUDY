@@ -10,6 +10,7 @@ import styles from './DiagnosticLandingPage.module.css';
 export default function DiagnosticLandingPage() {
   const navigate = useNavigate();
   const { firstName, user } = useCurrentUser();
+  const hasCompleted = Boolean(user?.hasCompletedDiagnostic);
 
   const handleStartTest = () => {
     navigate(ROUTES.DIAGNOSTIC_TEST);
@@ -19,12 +20,16 @@ export default function DiagnosticLandingPage() {
     <StudentLayout sidebarLocked={!user?.hasCompletedDiagnostic}>
       <section className={styles.heroCard}>
         <div className={styles.heroText}>
-          <p className={styles.heroTag}>Welcome to EStudy</p>
-          <h1>Hi {firstName}, let’s find your starting point</h1>
+          <p className={styles.heroTag}>{hasCompleted ? 'Test Hub' : 'Welcome to EStudy'}</p>
+          <h1>
+            {hasCompleted
+              ? `Hi ${firstName}, ready for another try?`
+              : `Hi ${firstName}, let’s find your starting point`}
+          </h1>
           <p>
-            Before you explore your dashboard, take a short diagnostic test. It shows which
-            topics you’ve mastered and which need work, so EStudy can build your personal
-            learning path.
+            {hasCompleted
+              ? 'Retake the diagnostic whenever you like. Your latest results, study plan and materials stay available, so you can keep reviewing before you test again.'
+              : 'Before you explore your dashboard, take a short diagnostic test. It shows which topics you’ve mastered and which need work, so EStudy can build your personal learning path.'}
           </p>
         </div>
 
@@ -73,13 +78,24 @@ export default function DiagnosticLandingPage() {
             <li>You can flag questions and return to them.</li>
             <li>The timer starts after you press Start.</li>
           </ol>
-          <p className={styles.requiredTag}>Required for first-time users only</p>
+          <p className={styles.requiredTag}>
+            {hasCompleted ? 'Optional: retake any time' : 'Required for first-time users only'}
+          </p>
         </section>
       </div>
 
       <div className={styles.actionContainer}>
+        {hasCompleted && (
+          <button
+            type="button"
+            className={styles.secondaryButton}
+            onClick={() => navigate(ROUTES.DIAGNOSTIC_RESULTS)}
+          >
+            View my study plan
+          </button>
+        )}
         <button type="button" className={styles.startButton} onClick={handleStartTest}>
-          Start diagnostic test
+          {hasCompleted ? 'Retake the test' : 'Start diagnostic test'}
         </button>
       </div>
     </StudentLayout>

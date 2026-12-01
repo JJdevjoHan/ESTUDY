@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Link, Navigate, useLocation } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import StudentLayout from '../../../components/layout/StudentLayout/StudentLayout.jsx';
 import useCurrentUser from '../../../hooks/useCurrentUser.js';
 import { ROUTES } from '../../../routes/paths.js';
 import { getMaterialLogs, markMaterialReviewed } from '../../students/services/materialLogService.js';
-import { DIAGNOSTIC_SUBJECT, getMaterialsForTopics } from '../services/diagnosticService.js';
+import { getStudentDashboard } from '../../students/services/studentDashboardService.js';
+import { DIAGNOSTIC_MINUTES, DIAGNOSTIC_SUBJECT, getMaterialsForTopics } from '../services/diagnosticService.js';
 import styles from './DiagnosticResultsPage.module.css';
 
 
@@ -65,7 +66,14 @@ function formatStudyDate(date) {
 export default function DiagnosticResultsPage() {
   const { user } = useCurrentUser();
   const { state } = useLocation();
-  const result = state?.result;
+  const navigate = useNavigate();
+
+  // Right after a test the result comes with the page. Otherwise (Test Hub link, page reload)
+  // we load the student's latest attempt, so the study plan and materials are always reachable.
+  const [latestAttempt, setLatestAttempt] = useState(null);
+  const [isLoadingLatest, setIsLoadingLatest] = useState(!state?.result);
+  const [latestError, setLatestError] = useState('');
+  const result = state?.result ?? latestAttempt;
 
   const [materials, setMaterials] = useState([]);
   const [materialsError, setMaterialsError] = useState('');
@@ -95,7 +103,50 @@ export default function DiagnosticResultsPage() {
       .catch((err) => setReviewError(err.message));
   }, [user?.userId]);
 
-  if (!result) return <Navigate to={ROUTES.DIAGNOSTIC} replace />;
+  useEffect(() => {
+    if (state?.result) return undefined;
+    if (!user?.userId) {
+      setIsLoadingLatest(false);
+      return undefined;
+    }
+
+    const controller = new AbortController();
+    getStudentDashboard(user.userId, { signal: controller.signal })
+      .then((dashboard) => {
+        const latest = dashboard.attempts
+          .filter((attempt) => attempt.byTopic && Object.keys(attempt.byTopic).length > 0)
+          .sort((first, second) => Date.parse(second.dateTaken) - Date.parse(first.dateTaken))[0];
+        setLatestAttempt(latest ?? null);
+      })
+      .catch((err) => {
+        if (err.name !== 'AbortError') setLatestError(err.message);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setIsLoadingLatest(false);
+      });
+
+    return () => controller.abort();
+  }, [state?.result, user?.userId]);
+
+  if (!result) {
+    if (isLoadingLatest) {
+      return (
+        <StudentLayout sidebarLocked={!user?.hasCompletedDiagnostic}>
+          <p role="status">Loading your latest results…</p>
+        </StudentLayout>
+      );
+    }
+    if (latestError) {
+      return (
+        <StudentLayout sidebarLocked={!user?.hasCompletedDiagnostic}>
+          <p role="alert" className={styles.emptyPlan}>{latestError}</p>
+          <Link to={ROUTES.DIAGNOSTIC} className={styles.continueLink}>Back to Test Hub</Link>
+        </StudentLayout>
+      );
+    }
+    // no attempt yet: first-time students start at the Test Hub
+    return <Navigate to={ROUTES.DIAGNOSTIC} replace />;
+  }
 
   const { correct, total, score, byTopic } = result;
   const subject = result.subject || DIAGNOSTIC_SUBJECT;
@@ -114,6 +165,12 @@ export default function DiagnosticResultsPage() {
     const material = pickReviewMaterial(topic);
     return material && reviewedIds.has(material.materialId);
   }).length;
+
+  const handleRetake = () => {
+    if (window.confirm(`Start the test now? The ${DIAGNOSTIC_MINUTES}-minute timer begins right away.`)) {
+      navigate(ROUTES.DIAGNOSTIC_TEST);
+    }
+  };
 
   const handleMarkReviewed = async (material) => {
     setReviewError('');
@@ -320,6 +377,19 @@ export default function DiagnosticResultsPage() {
           </span>
           <span>Follow the steps in order, starting with {subject}.</span>
         </div>
+      </section>
+
+      <section className={styles.retakeCard} aria-labelledby="retake-heading">
+        <div>
+          <h2 id="retake-heading">Ready to check your progress?</h2>
+          <p>
+            Take the test again whenever you like. Your study plan and materials stay here, so you can keep
+            reviewing first.
+          </p>
+        </div>
+        <button type="button" className={styles.retakeButton} onClick={handleRetake}>
+          Retake the test
+        </button>
       </section>
 
       <Link to={ROUTES.DASHBOARD_STUDENT} className={styles.continueLink}>
