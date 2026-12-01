@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react';
-import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import StudentLayout from '../../../components/layout/StudentLayout/StudentLayout.jsx';
 import useCurrentUser from '../../../hooks/useCurrentUser.js';
 import { ROUTES } from '../../../routes/paths.js';
-import { DIAGNOSTIC_SUBJECT, getAttemptResult, getMaterialsForTopics } from '../services/diagnosticService.js';
+import { getMaterialLogs, markMaterialReviewed } from '../../students/services/materialLogService.js';
+import { DIAGNOSTIC_SUBJECT, getMaterialsForTopics } from '../services/diagnosticService.js';
 import styles from './DiagnosticResultsPage.module.css';
 
 
 const WEAK_BELOW = 60;
 const STUDY_MINUTES = 30;
-const LAST_ATTEMPT_KEY = 'lastDiagnosticAttemptId';
 
 
 const percent = (correct, total) => (total ? Math.round((correct / total) * 10000) / 100 : 0);
@@ -62,129 +62,70 @@ function formatStudyDate(date) {
   }).format(date);
 }
 
-function getStoredAttemptId() {
-  try {
-    return sessionStorage.getItem(LAST_ATTEMPT_KEY);
-  } catch {
-    return null;
-  }
-}
-
-function saveStoredAttemptId(attemptId) {
-  if (!attemptId) return;
-  try {
-    sessionStorage.setItem(LAST_ATTEMPT_KEY, String(attemptId));
-  } catch {
-    return;
-  }
-}
-
 export default function DiagnosticResultsPage() {
   const { user } = useCurrentUser();
   const { state } = useLocation();
-  const [searchParams] = useSearchParams();
-  const attemptIdFromUrl = searchParams.get('attemptId');
-  const routeResult = state?.result ?? null;
-  const fallbackAttemptId = routeResult ? null : attemptIdFromUrl || getStoredAttemptId();
+  const result = state?.result;
 
-  const [fetchedAttempt, setFetchedAttempt] = useState({ id: null, result: null, error: '' });
-  const [materialsState, setMaterialsState] = useState({ result: null, items: [], error: '' });
+  const [materials, setMaterials] = useState([]);
+  const [materialsError, setMaterialsError] = useState('');
   const [examDate, setExamDate] = useState(() => {
     const date = new Date();
     date.setDate(date.getDate() + 14);
     return toDateInputValue(date);
   });
   const [isChangingExamDate, setIsChangingExamDate] = useState(false);
-  const [completion, setCompletion] = useState({ result: null, topics: [] });
-
-  useEffect(() => {
-    saveStoredAttemptId(routeResult?.attemptId);
-  }, [routeResult]);
-
-  useEffect(() => {
-    if (routeResult || !fallbackAttemptId) return undefined;
-    let cancelled = false;
-    getAttemptResult(fallbackAttemptId)
-      .then((data) => {
-        if (!cancelled) {
-          saveStoredAttemptId(data?.attemptId);
-          setFetchedAttempt({ id: fallbackAttemptId, result: data, error: '' });
-        }
-      })
-      .catch((err) => {
-        if (!cancelled) {
-          setFetchedAttempt({ id: fallbackAttemptId, result: null, error: err.message });
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [routeResult, fallbackAttemptId]);
-
-  const hasLoadedFallback = Boolean(fallbackAttemptId) && fetchedAttempt.id === fallbackAttemptId;
-  const isLoadingResult = !routeResult && Boolean(fallbackAttemptId) && !hasLoadedFallback;
-  const resultError = !routeResult && hasLoadedFallback ? fetchedAttempt.error : '';
-  const result = routeResult ?? (hasLoadedFallback ? fetchedAttempt.result : null);
+  const [reviewedIds, setReviewedIds] = useState(() => new Set());
+  const [savingId, setSavingId] = useState(null);
+  const [reviewError, setReviewError] = useState('');
 
   useEffect(() => {
     const weak = weakTopicsOf(result);
-    if (weak.length === 0) return undefined;
-    let cancelled = false;
+    if (weak.length === 0) return;
     getMaterialsForTopics(weak)
-      .then((data) => {
-        if (!cancelled) {
-          setMaterialsState({ result, items: data, error: '' });
-        }
-      })
-      .catch((err) => {
-        if (!cancelled) {
-          setMaterialsState({ result, items: [], error: err.message });
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
+      .then(setMaterials)
+      .catch((err) => setMaterialsError(err.message));
   }, [result]);
 
-  const materials = materialsState.result === result ? materialsState.items : [];
-  const materialsError = materialsState.result === result ? materialsState.error : '';
-
-  if (isLoadingResult) {
-    return (
-      <StudentLayout sidebarLocked={!user?.hasCompletedDiagnostic}>
-        <p role="status">Loading your results…</p>
-      </StudentLayout>
-    );
-  }
-
-  if (resultError) {
-    return (
-      <StudentLayout sidebarLocked={!user?.hasCompletedDiagnostic}>
-        <p role="alert">{resultError}</p>
-      </StudentLayout>
-    );
-  }
+  // materials this student already marked as reviewed (saved in the database)
+  useEffect(() => {
+    if (!user?.userId) return;
+    getMaterialLogs(user.userId)
+      .then((logs) => setReviewedIds(new Set(logs.map((log) => log.materialId))))
+      .catch((err) => setReviewError(err.message));
+  }, [user?.userId]);
 
   if (!result) return <Navigate to={ROUTES.DIAGNOSTIC} replace />;
 
   const { correct, total, score, byTopic } = result;
   const subject = result.subject || DIAGNOSTIC_SUBJECT;
-  const topics = Object.entries(byTopic ?? {});
+  const topics = Object.entries(byTopic);
   const weakTopics = weakTopicsOf(result);
   const studyDates = createStudyDates(weakTopics.length, examDate);
   const masteredCount = topics.length - weakTopics.length;
-  const completedTopics = completion.result === result ? completion.topics : [];
+  const pickReviewMaterial = (topic) => {
+    const topicMaterials = materials.filter((material) => material.topic === topic);
+    return (
+      topicMaterials.find((material) => !/quiz|practice/i.test(`${material.contentType} ${material.title}`)) ||
+      topicMaterials[0]
+    );
+  };
+  const reviewedCount = weakTopics.filter((topic) => {
+    const material = pickReviewMaterial(topic);
+    return material && reviewedIds.has(material.materialId);
+  }).length;
 
-  const toggleCompletedTopic = (topic) => {
-    setCompletion((current) => {
-      const currentTopics = current.result === result ? current.topics : [];
-      return {
-        result,
-        topics: currentTopics.includes(topic)
-          ? currentTopics.filter((completedTopic) => completedTopic !== topic)
-          : [...currentTopics, topic],
-      };
-    });
+  const handleMarkReviewed = async (material) => {
+    setReviewError('');
+    setSavingId(material.materialId);
+    try {
+      await markMaterialReviewed({ userId: user?.userId, materialId: material.materialId });
+      setReviewedIds((current) => new Set(current).add(material.materialId));
+    } catch (err) {
+      setReviewError(err.message);
+    } finally {
+      setSavingId(null);
+    }
   };
 
   return (
@@ -279,6 +220,13 @@ export default function DiagnosticResultsPage() {
           </div>
         </div>
 
+        {materialsError && <p className={styles.emptyPlan}>{materialsError}</p>}
+        {reviewError && (
+          <p className={styles.emptyPlan} role="alert">
+            {reviewError}
+          </p>
+        )}
+
         {weakTopics.length > 0 ? (
           <ol className={styles.planList}>
             {weakTopics.map((topic, index) => {
@@ -292,7 +240,7 @@ export default function DiagnosticResultsPage() {
                   material !== reviewMaterial &&
                   /quiz|practice/i.test(`${material.contentType} ${material.title}`)
               );
-              const isCompleted = completedTopics.includes(topic);
+              const isCompleted = Boolean(reviewMaterial) && reviewedIds.has(reviewMaterial.materialId);
               return (
                 <li
                   key={topic}
@@ -308,20 +256,50 @@ export default function DiagnosticResultsPage() {
                         ? `Review ${reviewMaterial.title}${practiceMaterial ? `, then practice ${practiceMaterial.title.toLowerCase()}` : ''}.`
                         : `Review ${topic.toLowerCase()} and practice what you have learned.`}
                     </p>
+                    {reviewMaterial && (
+                      <div className={styles.stepActions}>
+                        {isCompleted ? (
+                          <span className={styles.reviewedLabel}>✓ Reviewed</span>
+                        ) : (
+                          <button
+                            type="button"
+                            className={styles.reviewButton}
+                            disabled={savingId === reviewMaterial.materialId}
+                            onClick={() => handleMarkReviewed(reviewMaterial)}
+                          >
+                            {savingId === reviewMaterial.materialId ? 'Saving…' : 'Mark as reviewed'}
+                          </button>
+                        )}
+                        {topicMaterials.length > 1 && (
+                          <details className={styles.moreMaterials}>
+                            <summary>All materials ({topicMaterials.length})</summary>
+                            <ul>
+                              {topicMaterials.map((material) => (
+                                <li key={material.materialId}>
+                                  <a href={material.resourceUrl} target="_blank" rel="noreferrer">
+                                    {material.title}
+                                  </a>
+                                  <span className={styles.materialType}>{material.contentType}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </details>
+                        )}
+                      </div>
+                    )}
                   </div>
                   <div className={styles.stepSchedule}>
                     <strong>{formatStudyDate(studyDates[index])}</strong>
                     <span>{STUDY_MINUTES} min</span>
                   </div>
-                  {firstMaterial ? (
+                  {reviewMaterial ? (
                     <a
                       className={`${styles.materialButton} ${index === 0 ? styles.primaryMaterialButton : ''}`}
-                      href={firstMaterial.resourceUrl}
+                      href={reviewMaterial.resourceUrl}
                       target="_blank"
                       rel="noreferrer"
-                      onClick={() => toggleCompletedTopic(topic)}
                     >
-                      {isCompleted ? 'Completed' : index === 0 ? 'Start studying' : 'View material'}
+                      {isCompleted ? 'Open again' : index === 0 ? 'Start studying' : 'View material'}
                     </a>
                   ) : (
                     <span className={styles.noMaterial}>No material available</span>
@@ -337,40 +315,11 @@ export default function DiagnosticResultsPage() {
         <div className={styles.planFooter}>
           <span>
             {weakTopics.length > 0
-              ? `${completedTopics.length} of ${weakTopics.length} topics completed`
+              ? `${reviewedCount} of ${weakTopics.length} topics reviewed`
               : 'No review steps needed'}
           </span>
           <span>Follow the steps in order, starting with {subject}.</span>
         </div>
-      </section>
-
-      <section className={styles.topicCard}>
-        <h2>Suggested study materials</h2>
-        {weakTopics.length === 0 ? (
-          <p>Great job! No weak topics found.</p>
-        ) : materialsError ? (
-          <p>{materialsError}</p>
-        ) : (
-          <ul className={styles.materialList}>
-            {weakTopics.map((topic) => (
-              <li key={topic}>
-                <strong>{topic}</strong>
-                <ul className={styles.materialLinks}>
-                  {materials
-                    .filter((m) => m.topic === topic)
-                    .map((m) => (
-                      <li key={m.materialId}>
-                        <a href={m.resourceUrl} target="_blank" rel="noreferrer">
-                          {m.title}
-                        </a>
-                        <span className={styles.materialType}>{m.contentType}</span>
-                      </li>
-                    ))}
-                </ul>
-              </li>
-            ))}
-          </ul>
-        )}
       </section>
 
       <Link to={ROUTES.DASHBOARD_STUDENT} className={styles.continueLink}>
