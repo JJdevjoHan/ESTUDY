@@ -11,6 +11,10 @@
   background: linear-gradient(120deg, #972828 0%, #c0392b 60%, #eb7f31 130%);
 }
 
+.heroStats > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
 .hero::after {
   content: '';
   position: absolute;

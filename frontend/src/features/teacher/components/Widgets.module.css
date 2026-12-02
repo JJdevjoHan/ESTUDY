@@ -99,12 +99,7 @@
   white-space: nowrap;
 }
 
-.critical { background: #972828; color: #ffffff; }
-.warning { background: #e45742; color: #ffffff; }
-.caution { background: #fcad38; color: #4a2a00; }
-.inReview { background: #eb7f31; color: #ffffff; }
-.resolved { background: #972828; color: #ffffff; }
-.good { background: #dff3e4; color: #1d6b35; }
+.pill[data-status='resolved'] { background: #972828; color: #ffffff; }
 
 .viewBtn {
   padding: 5px 10px;

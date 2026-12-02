@@ -3,7 +3,6 @@ import { fetchTeacherData } from '../services/teacherApi.js';
 
 const EMPTY = {
   SUBJECT_NAMES: [],
-  earlyWarningFlags: [],
   performanceGroups: [],
   recentUpdates: [],
 };
