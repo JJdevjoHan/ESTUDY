@@ -10,6 +10,8 @@ import {
 import { getStudentDashboard } from '../services/studentDashboardService.js';
 import { getStudentRechecks } from '../services/recheckService.js';
 import MyRecheckRequests from '../components/MyRecheckRequests.jsx';
+import ReviewProgress from '../components/ReviewProgress.jsx';
+import { getMaterialLogs } from '../services/materialLogService.js';
 import RecheckAction from '../components/RecheckAction.jsx';
 import RecheckModal from '../components/RecheckModal.jsx';
 import styles from './StudentPerformancePage.module.css';
@@ -148,6 +150,8 @@ export default function StudentPerformancePage() {
   const [rechecks, setRechecks] = useState([]);
   const [recheckError, setRecheckError] = useState('');
   const [recheckAttempt, setRecheckAttempt] = useState(null);
+  const [reviewLogs, setReviewLogs] = useState([]);
+  const [reviewError, setReviewError] = useState('');
 
   useEffect(() => {
     const controller = new AbortController();
@@ -155,6 +159,18 @@ export default function StudentPerformancePage() {
       .then(setDashboard)
       .catch((loadError) => {
         if (loadError.name !== 'AbortError') setError(loadError.message);
+      });
+
+    return () => controller.abort();
+  }, [user?.userId]);
+
+  useEffect(() => {
+    if (!user?.userId) return undefined;
+    const controller = new AbortController();
+    getMaterialLogs(user.userId, { signal: controller.signal })
+      .then(setReviewLogs)
+      .catch((loadError) => {
+        if (loadError.name !== 'AbortError') setReviewError(loadError.message);
       });
 
     return () => controller.abort();
@@ -433,6 +449,8 @@ export default function StudentPerformancePage() {
                 </table>
               </div>
             </section>
+
+            <ReviewProgress logs={reviewLogs} attempts={attempts} error={reviewError} />
 
             <MyRecheckRequests requests={rechecks} error={recheckError} />
           </>
