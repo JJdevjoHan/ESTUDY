@@ -3,7 +3,6 @@ import { fetchTeacherData } from '../services/teacherApi.js';
 
 const EMPTY = {
   SUBJECT_NAMES: [],
-  earlyWarningFlags: [],
   performanceGroups: [],
   recentUpdates: [],
 };
@@ -14,19 +13,21 @@ export default function useTeacherData() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    let active = true;
-    fetchTeacherData()
-      .then((result) => {
-        if (active) setData(result);
-      })
-      .catch(() => {
-        if (active) setError('Could not load the teacher data.');
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+    let ignore = false;
+
+    async function loadData() {
+      try {
+        const result = await fetchTeacherData();
+        if (!ignore) setData(result);
+      } catch (err) {
+        if (!ignore) setError(err.message);
+      }
+      if (!ignore) setLoading(false);
+    }
+
+    loadData();
     return () => {
-      active = false;
+      ignore = true;
     };
   }, []);
 

@@ -8,8 +8,6 @@ import RequireDiagnostic, { RequireAuth, RequireRole } from './routes/RequireDia
 import { ROUTES } from './routes/paths.js';
 import { ROLES } from './features/auth/constants/roles.js';
 import TeacherDashboardPage from './features/teacher/pages/TeacherDashboardPage.jsx';
-import SubjectsPage from './features/teacher/pages/SubjectsPage.jsx';
-import StudentProfilePage from './features/teacher/pages/StudentProfilePage.jsx';
 import { TEACHER_ROUTES } from './features/teacher/routes/teacherPaths.js';
 import StudentDashboardPage from './features/students/pages/StudentDashboardPage.jsx';
 import StudentPerformancePage from './features/students/pages/StudentPerformancePage.jsx';
@@ -48,10 +46,7 @@ function App() {
 
         <Route element={<RequireRole role={ROLES.TEACHER} />}>
           <Route path={ROUTES.DASHBOARD_TEACHER} element={<TeacherDashboardPage />} />
-          <Route path={TEACHER_ROUTES.SUBJECTS} element={<SubjectsPage />} />
-          <Route path={TEACHER_ROUTES.STUDENT_PROFILE} element={<StudentProfilePage />} />
           <Route path={TEACHER_ROUTES.ASSESSMENT} element={<AssessmentMakerPage />} />
-          
         </Route>
 
         <Route element={<RequireRole role={ROLES.ADMIN} />}>
