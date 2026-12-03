@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.csit321G3.powertres.assessment.dto.AssessmentCreateRequest;
 import com.csit321G3.powertres.assessment.dto.AssessmentResponse;
+import com.csit321G3.powertres.assessment.dto.AssessmentSummaryResponse;
 import com.csit321G3.powertres.assessment.service.AssessmentService;
 
 @RestController
@@ -31,6 +32,12 @@ public class AssessmentController {
     @GetMapping("/getTeacherAssessments/{teacherUserId}")
     public List<AssessmentResponse> getTeacherAssessments(@PathVariable Long teacherUserId) {
         return service.listForTeacher(teacherUserId);
+    }
+
+    // student: all assessments made by all teachers, newest first
+    @GetMapping("/getAllAssessments")
+    public List<AssessmentSummaryResponse> getAllAssessments() {
+        return service.listForStudents();
     }
 
     // teacher: save a new assessment

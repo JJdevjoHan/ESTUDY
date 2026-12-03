@@ -16,18 +16,28 @@ import com.csit321G3.powertres.assessment.repository.AssessmentRepository;
 import com.csit321G3.powertres.subject.entity.SubjectEntity;
 import com.csit321G3.powertres.subject.repository.SubjectRepository;
 
+import com.csit321G3.powertres.assessment.dto.AssessmentSummaryResponse;
+import com.csit321G3.powertres.role.user.teacher.entity.TeacherEntity;
+import com.csit321G3.powertres.role.user.teacher.repository.TeacherRepository;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
 @Service
 public class AssessmentService {
 
     private static final int MAX_TITLE = 255;
 
-    private final AssessmentRepository assessments;
-    private final SubjectRepository subjects;
+private final AssessmentRepository assessments;
+private final SubjectRepository subjects;
+private final TeacherRepository teachers;
 
-    public AssessmentService(AssessmentRepository assessments, SubjectRepository subjects) {
-        this.assessments = assessments;
-        this.subjects = subjects;
-    }
+public AssessmentService(AssessmentRepository assessments, SubjectRepository subjects,
+        TeacherRepository teachers) {
+    this.assessments = assessments;
+    this.subjects = subjects;
+    this.teachers = teachers;
+}
 
     @Transactional(readOnly = true)
     public List<AssessmentResponse> listForTeacher(Long teacherUserId) {
@@ -37,7 +47,33 @@ public class AssessmentService {
         return assessments.findByTeacherUserIdOrderByCreatedAtDesc(teacherUserId).stream()
                 .map(this::toResponse).toList();
     }
+    // student: every assessment from every teacher, newest first
+@Transactional(readOnly = true)
+public List<AssessmentSummaryResponse> listForStudents() {
+    Map<Long, String> teacherNames = teachers.findAll().stream()
+            .collect(Collectors.toMap(
+                    t -> t.getUser().getUserID(),
+                    this::teacherName,
+                    (first, second) -> first));
 
+    return assessments.findAllByOrderByCreatedAtDesc().stream()
+            .map(a -> new AssessmentSummaryResponse(
+                    a.getAssessmentId(),
+                    a.getTitle(),
+                    a.getSubject().getName(),
+                    a.getTeacherUserId(),
+                    teacherNames.getOrDefault(a.getTeacherUserId(), "Teacher"),
+                    a.getQuestions().size(),
+                    a.getCreatedAt()))
+            .toList();
+}
+
+private String teacherName(TeacherEntity t) {
+    String first = t.getFirstName() == null ? "" : t.getFirstName().trim();
+    String last = t.getLastName() == null ? "" : t.getLastName().trim();
+    String full = (first + " " + last).trim();
+    return full.isEmpty() ? t.getUser().getUsername() : full;
+}
     @Transactional
     public AssessmentResponse create(AssessmentCreateRequest req) {
         if (req == null || req.teacherUserId() == null) {

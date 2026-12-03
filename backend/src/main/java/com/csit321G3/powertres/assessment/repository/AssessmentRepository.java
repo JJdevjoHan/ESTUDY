@@ -9,7 +9,7 @@ import com.csit321G3.powertres.assessment.entity.AssessmentEntity;
 
 @Repository
 public interface AssessmentRepository extends JpaRepository<AssessmentEntity, Long> {
-
+    List<AssessmentEntity> findAllByOrderByCreatedAtDesc();
     List<AssessmentEntity> findByTeacherUserIdOrderByCreatedAtDesc(Long teacherUserId);
 
     boolean existsBySubjectSubjectId(Long subjectId);

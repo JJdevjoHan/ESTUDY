@@ -40,7 +40,6 @@ export default function TeacherDashboardPage() {
     <TeacherLayout activeKey="dashboard">
       <section className={styles.hero}>
         <div className={styles.heroText}>
-          <p className={styles.heroEyebrow}>Your class at a glance</p>
           <h2 className={styles.heroTitle}>
             {getGreeting()}, {firstName}
           </h2>
