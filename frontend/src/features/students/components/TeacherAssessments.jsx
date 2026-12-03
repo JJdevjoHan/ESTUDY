@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
+import useCurrentUser from '../../../hooks/useCurrentUser.js';
 import { getTeacherAssessments } from '../services/teacherAssessmentService.js';
+import TakeAssessmentModal from './TakeAssessmentModal.jsx';
 import styles from './DashboardWidgets.module.css';
 
 function formatDate(value) {
@@ -10,10 +12,12 @@ function formatDate(value) {
     : new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(date);
 }
 
-export default function TeacherAssessments() {
+export default function TeacherAssessments({ onSubmitted }) {
+  const { user } = useCurrentUser();
   const [assessments, setAssessments] = useState(null);
   const [error, setError] = useState('');
   const [showAll, setShowAll] = useState(false);
+  const [openId, setOpenId] = useState(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -58,16 +62,17 @@ export default function TeacherAssessments() {
               <th scope="col">Subject</th>
               <th scope="col">Questions</th>
               <th scope="col">Created</th>
+              <th scope="col">Action</th>
             </tr>
           </thead>
           <tbody>
             {assessments === null && !error ? (
               <tr>
-                <td colSpan="5">Loading assessments…</td>
+                <td colSpan="6">Loading assessments…</td>
               </tr>
             ) : visible.length === 0 ? (
               <tr>
-                <td colSpan="5">No teacher has made an assessment yet.</td>
+                <td colSpan="6">No teacher has made an assessment yet.</td>
               </tr>
             ) : (
               visible.map((item) => (
@@ -77,12 +82,31 @@ export default function TeacherAssessments() {
                   <td>{item.subjectName}</td>
                   <td>{item.questionCount}</td>
                   <td>{formatDate(item.createdAt)}</td>
+                  <td>
+                    <button
+                      className={styles.viewAllButton}
+                      type="button"
+                      disabled={item.questionCount === 0}
+                      onClick={() => setOpenId(item.assessmentId)}
+                    >
+                      Take
+                    </button>
+                  </td>
                 </tr>
               ))
             )}
           </tbody>
         </table>
       </div>
+
+      {openId && (
+        <TakeAssessmentModal
+          assessmentId={openId}
+          userId={user?.userId}
+          onClose={() => setOpenId(null)}
+          onSubmitted={onSubmitted}
+        />
+      )}
     </section>
   );
 }

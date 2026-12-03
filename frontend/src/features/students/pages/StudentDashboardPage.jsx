@@ -17,6 +17,7 @@ export default function StudentDashboardPage() {
   const { firstName, user } = useCurrentUser();
   const [dashboard, setDashboard] = useState(null);
   const [error, setError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -29,7 +30,7 @@ export default function StudentDashboardPage() {
       });
 
     return () => controller.abort();
-  }, [user?.userId]);
+  }, [user?.userId, reloadKey]);
 
   const student = dashboard?.student;
   const attempts = dashboard?.attempts ?? [];
@@ -60,15 +61,11 @@ export default function StudentDashboardPage() {
             </section>
 
             <div className={styles.contentGrid}>
-                          <div className={styles.contentGrid}>
               <RecentResults results={getRecentResults(attempts)} />
               <PerformanceSummary performance={getSubjectPerformance(attempts)} />
             </div>
 
-            <TeacherAssessments />
-              <RecentResults results={getRecentResults(attempts)} />
-              <PerformanceSummary performance={getSubjectPerformance(attempts)} />
-            </div>
+            <TeacherAssessments onSubmitted={() => setReloadKey((key) => key + 1)} />
           </>
         )}
       </div>
