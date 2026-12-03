@@ -27,6 +27,10 @@ public class AttemptAnswerEntity {
     @OnDelete(action = OnDeleteAction.CASCADE)
     private AttemptEntity attempt;
 
+    // which teacher assessment this answer belongs to
+    @Column(name = "assessment_id")
+    private Long assessmentId;
+
     @Column(nullable = false)
     private int position;
 
@@ -46,9 +50,10 @@ public class AttemptAnswerEntity {
     protected AttemptAnswerEntity() {
     }
 
-    public AttemptAnswerEntity(AttemptEntity attempt, int position, String questionText,
+    public AttemptAnswerEntity(AttemptEntity attempt, Long assessmentId, int position, String questionText,
                                String chosenAnswer, String correctAnswer, boolean correct) {
         this.attempt = attempt;
+        this.assessmentId = assessmentId;
         this.position = position;
         this.questionText = questionText;
         this.chosenAnswer = chosenAnswer;
@@ -56,6 +61,8 @@ public class AttemptAnswerEntity {
         this.correct = correct;
     }
 
+    public AttemptEntity getAttempt() { return attempt; }
+    public Long getAssessmentId() { return assessmentId; }
     public int getPosition() { return position; }
     public String getQuestionText() { return questionText; }
     public String getChosenAnswer() { return chosenAnswer; }
