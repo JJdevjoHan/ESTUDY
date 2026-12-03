@@ -54,6 +54,8 @@ function App() {
           <Route path={ADMIN_ROUTES.USERS} element={<AdminUsersPage />} />
         </Route>
 
+        
+
         {/* students must finish the diagnostic before the dashboard opens */}
         <Route element={<RequireRole role={ROLES.STUDENT} />}>
           <Route element={<RequireDiagnostic />}>

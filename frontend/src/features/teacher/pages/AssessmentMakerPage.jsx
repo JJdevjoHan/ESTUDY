@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import TeacherLayout from '../components/TeacherLayout.jsx';
-import { useClassData } from '../store/classStore.js';
+import { useSubjects, addSubject, deleteSubject } from '../store/subjectStore.js';
 import { useAssessments, addAssessment, deleteAssessment } from '../store/assessmentStore.js';
 import widgets from '../components/Widgets.module.css';
 import tools from '../components/ClassTools.module.css';
@@ -11,16 +11,48 @@ const EMPTY_QUESTION = { text: '', choices: ['', '', '', ''], answer: 0 };
 const LETTERS = ['A', 'B', 'C', 'D'];
 
 export default function AssessmentMakerPage() {
-  const { subjects } = useClassData();
-  const assessments = useAssessments();
+  const { subjects, loaded: subjectsLoaded, error: subjectsError } = useSubjects();
+  const { assessments, error: assessmentsError } = useAssessments();
 
   const [title, setTitle] = useState('');
   const [subjectId, setSubjectId] = useState('');
   const [questions, setQuestions] = useState([]);
   const [draft, setDraft] = useState(EMPTY_QUESTION);
   const [message, setMessage] = useState(null); // { type: 'error' | 'success', text }
+  const [saving, setSaving] = useState(false);
 
-  const subjectName = (id) => subjects.find((subject) => subject.id === id)?.name ?? 'Unknown subject';
+  // Add / remove subjects
+  const [showSubjects, setShowSubjects] = useState(false);
+  const [newSubject, setNewSubject] = useState('');
+  const [subjectMessage, setSubjectMessage] = useState(null); // { type: 'error' | 'success', text }
+
+  const shortDate = (value) =>
+    value ? new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+
+  const handleAddSubject = async (event) => {
+    event.preventDefault();
+    const result = await addSubject(newSubject);
+    if (!result.ok) {
+      setSubjectMessage({ type: 'error', text: result.error });
+      return;
+    }
+    // pick the new subject right away so the teacher can keep working
+    setSubjectId(String(result.subject.subjectId));
+    setNewSubject('');
+    setSubjectMessage({ type: 'success', text: `${result.subject.name} was added.` });
+    setMessage(null);
+  };
+
+  const handleRemoveSubject = async (subject) => {
+    if (!window.confirm(`Remove ${subject.name}?`)) return;
+    const result = await deleteSubject(subject.subjectId);
+    if (!result.ok) {
+      setSubjectMessage({ type: 'error', text: result.error });
+      return;
+    }
+    if (String(subject.subjectId) === subjectId) setSubjectId('');
+    setSubjectMessage({ type: 'success', text: `${subject.name} was removed.` });
+  };
 
   const changeChoice = (index, value) => {
     setDraft((current) => ({
@@ -53,8 +85,10 @@ export default function AssessmentMakerPage() {
     setQuestions((current) => current.filter((question) => question.id !== id));
   };
 
-  const saveAssessment = () => {
-    const result = addAssessment({ title, subjectId, questions });
+  const saveAssessment = async () => {
+    setSaving(true);
+    const result = await addAssessment({ title, subjectId, questions });
+    setSaving(false);
     if (!result.ok) {
       setMessage({ type: 'error', text: result.error });
       return;
@@ -66,10 +100,10 @@ export default function AssessmentMakerPage() {
     setMessage({ type: 'success', text: 'Assessment saved.' });
   };
 
-  const handleDelete = (assessment) => {
-    if (window.confirm(`Delete ${assessment.title}?`)) {
-      deleteAssessment(assessment.id);
-    }
+  const handleDelete = async (assessment) => {
+    if (!window.confirm(`Delete ${assessment.title}?`)) return;
+    const result = await deleteAssessment(assessment.assessmentId);
+    if (!result.ok) setMessage({ type: 'error', text: result.error });
   };
 
   return (
@@ -102,13 +136,81 @@ export default function AssessmentMakerPage() {
             >
               <option value="">Choose a subject</option>
               {subjects.map((subject) => (
-                <option key={subject.id} value={subject.id}>
+                <option key={subject.subjectId} value={subject.subjectId}>
                   {subject.name}
                 </option>
               ))}
             </select>
           </label>
         </div>
+
+        <div className={styles.subjectTools}>
+          <button
+            type="button"
+            className={tools.secondary}
+            onClick={() => {
+              setShowSubjects((open) => !open);
+              setSubjectMessage(null);
+            }}
+            aria-expanded={showSubjects}
+          >
+            <Plus size={16} aria-hidden="true" />
+            {showSubjects ? 'Close' : 'Add subject'}
+          </button>
+          {subjectsLoaded && subjects.length === 0 && !subjectsError && (
+            <span className={tools.hint}>No subjects yet. Add one to start.</span>
+          )}
+          {subjectsError && (
+            <span className={tools.error} role="alert">
+              {subjectsError}
+            </span>
+          )}
+        </div>
+
+        {showSubjects && (
+          <div className={styles.subjectPanel}>
+            <form className={tools.formRow} onSubmit={handleAddSubject}>
+              <label className={tools.field}>
+                <span>New subject name</span>
+                <input
+                  type="text"
+                  value={newSubject}
+                  onChange={(event) => {
+                    setNewSubject(event.target.value);
+                    setSubjectMessage(null);
+                  }}
+                  placeholder="e.g. Chemistry"
+                  maxLength={100}
+                  autoFocus
+                />
+              </label>
+              <div className={tools.formActions}>
+                <button type="submit" className={tools.primary}>
+                  Add
+                </button>
+              </div>
+            </form>
+
+            {subjectMessage && (
+              <p className={subjectMessage.type === 'error' ? tools.error : tools.success} role="alert">
+                {subjectMessage.text}
+              </p>
+            )}
+
+            {subjects.length > 0 && (
+              <ul className={styles.subjectList}>
+                {subjects.map((subject) => (
+                  <li key={subject.subjectId}>
+                    <span>{subject.name}</span>
+                    <button type="button" className={tools.danger} onClick={() => handleRemoveSubject(subject)}>
+                      Remove
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
 
         <h3 className={tools.panelTitle} style={{ marginTop: 18 }}>
           Add a question
@@ -169,7 +271,7 @@ export default function AssessmentMakerPage() {
         )}
 
         <div className={tools.formActions} style={{ marginTop: 16 }}>
-          <button type="button" className={tools.primary} onClick={saveAssessment}>
+          <button type="button" className={tools.primary} onClick={saveAssessment} disabled={saving}>
             Save assessment
           </button>
         </div>
@@ -183,6 +285,11 @@ export default function AssessmentMakerPage() {
 
       <section className={widgets.card}>
         <h2 className={widgets.cardTitle}>Saved assessments</h2>
+        {assessmentsError && (
+          <p className={tools.error} role="alert">
+            {assessmentsError}
+          </p>
+        )}
         {assessments.length === 0 ? (
           <p className={styles.empty}>No assessments yet. Create one above.</p>
         ) : (
@@ -199,11 +306,11 @@ export default function AssessmentMakerPage() {
               </thead>
               <tbody>
                 {assessments.map((assessment) => (
-                  <tr key={assessment.id}>
+                  <tr key={assessment.assessmentId}>
                     <td>{assessment.title}</td>
-                    <td>{subjectName(assessment.subjectId)}</td>
+                    <td>{assessment.subjectName}</td>
                     <td>{assessment.questions.length}</td>
-                    <td>{assessment.createdOn}</td>
+                    <td>{shortDate(assessment.createdAt)}</td>
                     <td>
                       <button type="button" className={tools.danger} onClick={() => handleDelete(assessment)}>
                         <Trash2 size={16} aria-hidden="true" />

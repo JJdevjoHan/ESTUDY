@@ -1,57 +1,82 @@
 import { useSyncExternalStore } from 'react';
 
-// Demo only. Keeps the teacher's assessments in this browser.
-const STORAGE_KEY = 'teacherAssessments';
-const listeners = new Set();
+import { getCurrentUser } from '../../auth/services/authService.js';
+import { request } from '../services/backendApi.js';
 
-function load() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (Array.isArray(saved)) return saved;
-  } catch {
-    // Nothing saved yet.
-  }
-  return [];
+// The teacher's assessments. They are saved in the database (/api/assessment/...)
+// and each one is linked to the subject the teacher chose.
+
+const EMPTY = { ownerId: null, assessments: [], loaded: false, error: '' };
+
+const listeners = new Set();
+let state = EMPTY;
+
+const currentUserId = () => getCurrentUser()?.userId ?? null;
+
+function setState(next) {
+  state = next;
+  listeners.forEach((listener) => listener());
 }
 
-let assessments = load();
+function getSnapshot() {
+  return state.ownerId === currentUserId() ? state : EMPTY;
+}
 
-function setAssessments(next) {
-  assessments = next;
+export async function refreshAssessments() {
+  const userId = currentUserId();
+  if (!userId) return;
+
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-  } catch {
-    // Storage is not available. The change still works until refresh.
+    const assessments = await request(`/assessment/getTeacherAssessments/${userId}`);
+    setState({ ownerId: userId, assessments: assessments ?? [], loaded: true, error: '' });
+  } catch (error) {
+    const keep = state.ownerId === userId ? state.assessments : [];
+    setState({ ownerId: userId, assessments: keep, loaded: true, error: error.message });
   }
-  listeners.forEach((listener) => listener());
 }
 
 function subscribe(listener) {
   listeners.add(listener);
+  if (listeners.size === 1) refreshAssessments();
   return () => listeners.delete(listener);
 }
 
+/** { assessments, loaded, error } for the logged-in teacher. */
 export function useAssessments() {
-  return useSyncExternalStore(subscribe, () => assessments);
+  return useSyncExternalStore(subscribe, getSnapshot);
 }
 
-export function addAssessment({ title, subjectId, questions }) {
+export async function addAssessment({ title, subjectId, questions }) {
   const cleanTitle = String(title ?? '').trim();
   if (!cleanTitle) return { ok: false, error: 'Enter a title for the assessment.' };
   if (!subjectId) return { ok: false, error: 'Choose a subject.' };
   if (questions.length === 0) return { ok: false, error: 'Add at least one question.' };
 
-  const assessment = {
-    id: `assessment-${Date.now()}`,
-    title: cleanTitle,
-    subjectId,
-    questions,
-    createdOn: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-  };
-  setAssessments([...assessments, assessment]);
-  return { ok: true };
+  try {
+    await request('/assessment/postNewAssessment', {
+      method: 'POST',
+      body: {
+        teacherUserId: currentUserId(),
+        title: cleanTitle,
+        subjectId: Number(subjectId),
+        questions: questions.map(({ text, choices, answer }) => ({ text, choices, answer })),
+      },
+    });
+    await refreshAssessments();
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error: error.message };
+  }
 }
 
-export function deleteAssessment(id) {
-  setAssessments(assessments.filter((assessment) => assessment.id !== id));
+export async function deleteAssessment(id) {
+  try {
+    await request(`/assessment/deleteAssessment/${id}?teacherUserId=${currentUserId()}`, {
+      method: 'DELETE',
+    });
+    await refreshAssessments();
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error: error.message };
+  }
 }

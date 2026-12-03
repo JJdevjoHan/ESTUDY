@@ -1,7 +1,7 @@
 import { CalendarDays } from 'lucide-react';
 import styles from './TeacherTopbar.module.css';
 
-export default function TeacherTopbar({ title = 'DASHBOARD' }) {
+export default function TeacherTopbar({ title }) {
   const today = new Date().toLocaleDateString('en-US', {
     weekday: 'short',
     month: 'short',
@@ -12,7 +12,7 @@ export default function TeacherTopbar({ title = 'DASHBOARD' }) {
     <header className={styles.topbar}>
       <div>
         <p className={styles.eyebrow}>Teacher workspace</p>
-        <h1 className={styles.title}>{title}</h1>
+        {title && <h1 className={styles.title}>{title}</h1>}
       </div>
 
       <div className={styles.right}>

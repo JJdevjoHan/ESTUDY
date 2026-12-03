@@ -37,3 +37,40 @@
   font-size: 0.85rem;
   color: var(--color-text-muted);
 }
+
+.subjectTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.subjectTools > span {
+  margin: 0;
+}
+
+.subjectPanel {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border: 1px solid #eadfd9;
+  border-radius: 12px;
+  background: #fdf8f5;
+}
+
+.subjectList {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  color: var(--color-text);
+}
+
+.subjectList li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
