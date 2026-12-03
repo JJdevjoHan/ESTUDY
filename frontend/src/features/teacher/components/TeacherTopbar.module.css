@@ -86,3 +86,31 @@
   border-radius: 50%;
   background: #e45742;
 }
+
+/* Menu button: only shown on phones where the sidebar is a drawer */
+.menuBtn {
+  display: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #eadfd9;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #972828;
+  cursor: pointer;
+}
+
+.menuBtn:hover {
+  background: #fdf1ee;
+}
+
+.menuBtn:focus-visible {
+  outline: 2px solid #972828;
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  .menuBtn {
+    display: grid;
+  }
+}
