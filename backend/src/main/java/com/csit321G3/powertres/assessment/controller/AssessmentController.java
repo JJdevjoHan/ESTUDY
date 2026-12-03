@@ -1,0 +1,49 @@
+package com.csit321G3.powertres.assessment.controller;
+
+import java.util.List;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.csit321G3.powertres.assessment.dto.AssessmentCreateRequest;
+import com.csit321G3.powertres.assessment.dto.AssessmentResponse;
+import com.csit321G3.powertres.assessment.service.AssessmentService;
+
+@RestController
+@RequestMapping("/api/assessment")
+public class AssessmentController {
+
+    private final AssessmentService service;
+
+    public AssessmentController(AssessmentService service) {
+        this.service = service;
+    }
+
+    // teacher: my assessments, newest first
+    @GetMapping("/getTeacherAssessments/{teacherUserId}")
+    public List<AssessmentResponse> getTeacherAssessments(@PathVariable Long teacherUserId) {
+        return service.listForTeacher(teacherUserId);
+    }
+
+    // teacher: save a new assessment
+    @PostMapping("/postNewAssessment")
+    @ResponseStatus(HttpStatus.CREATED)
+    public AssessmentResponse postNewAssessment(@RequestBody AssessmentCreateRequest request) {
+        return service.create(request);
+    }
+
+    // teacher: delete one of my assessments
+    @DeleteMapping("/deleteAssessment/{assessmentId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteAssessment(@PathVariable Long assessmentId, @RequestParam Long teacherUserId) {
+        service.delete(assessmentId, teacherUserId);
+    }
+}
