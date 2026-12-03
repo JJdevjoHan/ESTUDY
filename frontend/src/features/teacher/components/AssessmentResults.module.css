@@ -1,0 +1,78 @@
+.results {
+  padding: 14px 16px;
+  border: 1px solid #eadfd9;
+  border-radius: 12px;
+  background: #fdf8f5;
+}
+
+.insight {
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #fbe9e5;
+  color: #972828;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.heading {
+  margin: 14px 0 8px;
+  font-size: 0.9rem;
+}
+
+.note {
+  margin: 8px 0;
+  font-size: 0.82rem;
+  color: #6b7280;
+}
+
+.mistakeList {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mistake {
+  padding: 10px 12px;
+  border: 1px solid #f1d4d0;
+  border-left: 3px solid #972828;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.question {
+  margin: 0 0 6px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.track {
+  height: 6px;
+  margin-bottom: 6px;
+  border-radius: 999px;
+  background: #f3e3df;
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  background: #972828;
+}
+
+.line {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  color: #6b7280;
+}
+
+.right {
+  color: #1d7a46;
+  font-weight: 700;
+}
+
+.wrong {
+  color: #b42318;
+  font-weight: 700;
+}

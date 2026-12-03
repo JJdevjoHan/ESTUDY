@@ -1,11 +1,12 @@
-import { useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Fragment, useState } from 'react';
+import { Plus, Trash2, Users } from 'lucide-react';
 import TeacherLayout from '../components/TeacherLayout.jsx';
 import { useSubjects, addSubject, deleteSubject } from '../store/subjectStore.js';
 import { useAssessments, addAssessment, deleteAssessment } from '../store/assessmentStore.js';
 import widgets from '../components/Widgets.module.css';
 import tools from '../components/ClassTools.module.css';
 import styles from './AssessmentMakerPage.module.css';
+import AssessmentResults from '../components/AssessmentResults.jsx';
 
 const EMPTY_QUESTION = { text: '', choices: ['', '', '', ''], answer: 0 };
 const LETTERS = ['A', 'B', 'C', 'D'];
@@ -24,6 +25,7 @@ export default function AssessmentMakerPage() {
   // Add / remove subjects
   const [showSubjects, setShowSubjects] = useState(false);
   const [newSubject, setNewSubject] = useState('');
+    const [openResultsId, setOpenResultsId] = useState(null);
   const [subjectMessage, setSubjectMessage] = useState(null); // { type: 'error' | 'success', text }
 
   const shortDate = (value) =>
@@ -305,19 +307,43 @@ export default function AssessmentMakerPage() {
                 </tr>
               </thead>
               <tbody>
-                {assessments.map((assessment) => (
-                  <tr key={assessment.assessmentId}>
-                    <td>{assessment.title}</td>
-                    <td>{assessment.subjectName}</td>
-                    <td>{assessment.questions.length}</td>
-                    <td>{shortDate(assessment.createdAt)}</td>
-                    <td>
-                      <button type="button" className={tools.danger} onClick={() => handleDelete(assessment)}>
-                        <Trash2 size={16} aria-hidden="true" />
-                        Delete
-                      </button>
-                    </td>
-                  </tr>
+                               {assessments.map((assessment) => (
+                  <Fragment key={assessment.assessmentId}>
+                    <tr>
+                      <td>{assessment.title}</td>
+                      <td>{assessment.subjectName}</td>
+                      <td>{assessment.questions.length}</td>
+                      <td>{shortDate(assessment.createdAt)}</td>
+                      <td>
+                        <div className={styles.actionGroup}>
+                          <button
+                            type="button"
+                            className={tools.secondary}
+                            aria-expanded={openResultsId === assessment.assessmentId}
+                            onClick={() =>
+                              setOpenResultsId(
+                                openResultsId === assessment.assessmentId ? null : assessment.assessmentId
+                              )
+                            }
+                          >
+                            <Users size={16} aria-hidden="true" />
+                            {openResultsId === assessment.assessmentId ? 'Hide results' : 'Results'}
+                          </button>
+                          <button type="button" className={tools.danger} onClick={() => handleDelete(assessment)}>
+                            <Trash2 size={16} aria-hidden="true" />
+                            Delete
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                    {openResultsId === assessment.assessmentId && (
+                      <tr>
+                        <td colSpan="5">
+                          <AssessmentResults assessmentId={assessment.assessmentId} />
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
                 ))}
               </tbody>
             </table>
