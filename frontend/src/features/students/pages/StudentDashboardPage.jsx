@@ -4,6 +4,7 @@ import useCurrentUser from '../../../hooks/useCurrentUser.js';
 import DashboardStatCard from '../components/DashboardStatCard.jsx';
 import PerformanceSummary from '../components/PerformanceSummary.jsx';
 import RecentResults from '../components/RecentResults.jsx';
+import TeacherAssessments from '../components/TeacherAssessments.jsx';
 import {
   getDashboardStats,
   getRecentResults,
@@ -59,6 +60,12 @@ export default function StudentDashboardPage() {
             </section>
 
             <div className={styles.contentGrid}>
+                          <div className={styles.contentGrid}>
+              <RecentResults results={getRecentResults(attempts)} />
+              <PerformanceSummary performance={getSubjectPerformance(attempts)} />
+            </div>
+
+            <TeacherAssessments />
               <RecentResults results={getRecentResults(attempts)} />
               <PerformanceSummary performance={getSubjectPerformance(attempts)} />
             </div>
