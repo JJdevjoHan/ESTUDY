@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useMemo, useCallback, memo } from 'react';
 import { updateRecheck } from '../store/recheckStore.js';
+import { request } from '../services/backendApi.js';
 import styles from './DashboardWidgets.module.css';
 
 const draftKey = (id) => `recheckNote-${id}`;
@@ -10,11 +11,29 @@ const today = () =>
 const RecheckItem = memo(function RecheckItem({ req, onResolve, onReopen }) {
   const [isOpen, setIsOpen] = useState(false);
   const [note, setNote] = useState(() => localStorage.getItem(draftKey(req.id)) ?? '');
+  const [review, setReview] = useState(null);
+  const [reviewError, setReviewError] = useState('');
   const noteRef = useRef(null);
 
   useEffect(() => {
     if (isOpen && noteRef.current) noteRef.current.focus();
   }, [isOpen]);
+
+  // load the score and the wrong questions when the teacher opens the review
+  useEffect(() => {
+    if (!isOpen || review || !req.attemptId) return undefined;
+    let cancelled = false;
+    request(`/attempt/getWrongAnswers/${req.attemptId}`)
+      .then((data) => {
+        if (!cancelled) setReview(data);
+      })
+      .catch((error) => {
+        if (!cancelled) setReviewError(error.message);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, review, req.attemptId]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -58,8 +77,35 @@ const RecheckItem = memo(function RecheckItem({ req, onResolve, onReopen }) {
         <div className={styles.review}>
           <p className={styles.reviewLabel}>Student's reason</p>
           <p className={styles.reviewText}>{req.reason}</p>
-          <p className={styles.reviewLabel}>Attempt result</p>
+          <p className={styles.reviewLabel}>Assessment score</p>
           <p className={styles.reviewText}>{req.answer}</p>
+
+          <p className={styles.reviewLabel}>Questions marked wrong</p>
+          {reviewError ? (
+            <p className={styles.reviewText}>{reviewError}</p>
+          ) : !review ? (
+            <p className={styles.reviewText}>Loading…</p>
+          ) : !review.available ? (
+            <p className={styles.reviewText}>The question details were not saved for this attempt.</p>
+          ) : review.wrong.length === 0 ? (
+            <p className={styles.reviewText}>No wrong answers in this attempt.</p>
+          ) : (
+            <ul className={styles.wrongList}>
+              {review.wrong.map((item) => (
+                <li key={item.number} className={styles.wrongItem}>
+                  <p className={styles.wrongQuestion}>
+                    {item.number}. {item.question}
+                  </p>
+                  <p className={styles.wrongLine}>
+                    Student answer: <span className={styles.wrongValue}>{item.chosen ?? 'No answer saved'}</span>
+                  </p>
+                  <p className={styles.wrongLine}>
+                    Right answer: <span className={styles.rightValue}>{item.correct}</span>
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
 
           {isResolved ? (
             <>

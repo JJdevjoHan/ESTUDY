@@ -281,3 +281,41 @@
 [data-large='true'] .itemText { font-size: 0.95rem; }
 [data-large='true'] .reviewText { font-size: 1rem; }
 
+.wrongList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 4px 0 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.wrongItem {
+  padding: 10px 12px;
+  border: 1px solid #f1d4d0;
+  border-left: 3px solid #972828;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.wrongQuestion {
+  margin: 0 0 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.wrongLine {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  color: #6b7280;
+}
+
+.wrongValue {
+  color: #b42318;
+  font-weight: 600;
+}
+
+.rightValue {
+  color: #1d7a46;
+  font-weight: 600;
+}

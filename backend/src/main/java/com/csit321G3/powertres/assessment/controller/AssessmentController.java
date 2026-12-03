@@ -15,7 +15,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.csit321G3.powertres.assessment.dto.AssessmentCreateRequest;
 import com.csit321G3.powertres.assessment.dto.AssessmentResponse;
+import com.csit321G3.powertres.assessment.dto.AssessmentSummaryResponse;
 import com.csit321G3.powertres.assessment.service.AssessmentService;
+
+import com.csit321G3.powertres.assessment.dto.AssessmentSubmitRequest;
+import com.csit321G3.powertres.assessment.dto.AssessmentSubmitResponse;
+import com.csit321G3.powertres.assessment.dto.AssessmentTakeResponse;
 
 @RestController
 @RequestMapping("/api/assessment")
@@ -32,6 +37,26 @@ public class AssessmentController {
     public List<AssessmentResponse> getTeacherAssessments(@PathVariable Long teacherUserId) {
         return service.listForTeacher(teacherUserId);
     }
+
+    // student: all assessments made by all teachers, newest first
+    @GetMapping("/getAllAssessments")
+    public List<AssessmentSummaryResponse> getAllAssessments() {
+        return service.listForStudents();
+    }
+
+    // student: open one assessment to answer it
+@GetMapping("/getAssessmentToTake/{assessmentId}")
+public AssessmentTakeResponse getAssessmentToTake(@PathVariable Long assessmentId) {
+    return service.getForStudent(assessmentId);
+}
+
+// student: send the answers and get the score
+@PostMapping("/submitAssessment/{assessmentId}")
+@ResponseStatus(HttpStatus.CREATED)
+public AssessmentSubmitResponse submitAssessment(@PathVariable Long assessmentId,
+        @RequestBody AssessmentSubmitRequest request) {
+    return service.submit(assessmentId, request);
+}
 
     // teacher: save a new assessment
     @PostMapping("/postNewAssessment")

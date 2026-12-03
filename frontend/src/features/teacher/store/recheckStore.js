@@ -32,6 +32,7 @@ function toRequest(r) {
     outcome: r.status === 'Approved' ? 'approved' : r.status === 'Rejected' ? 'declined' : null,
     note: r.teacherNote ?? '',
     resolvedOn: shortDate(r.dateResolved),
+     attemptId: r.attemptId,
   };
 }
 

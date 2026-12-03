@@ -4,6 +4,7 @@ import useCurrentUser from '../../../hooks/useCurrentUser.js';
 import DashboardStatCard from '../components/DashboardStatCard.jsx';
 import PerformanceSummary from '../components/PerformanceSummary.jsx';
 import RecentResults from '../components/RecentResults.jsx';
+import TeacherAssessments from '../components/TeacherAssessments.jsx';
 import {
   getDashboardStats,
   getRecentResults,
@@ -16,6 +17,7 @@ export default function StudentDashboardPage() {
   const { firstName, user } = useCurrentUser();
   const [dashboard, setDashboard] = useState(null);
   const [error, setError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -28,7 +30,7 @@ export default function StudentDashboardPage() {
       });
 
     return () => controller.abort();
-  }, [user?.userId]);
+  }, [user?.userId, reloadKey]);
 
   const student = dashboard?.student;
   const attempts = dashboard?.attempts ?? [];
@@ -62,6 +64,8 @@ export default function StudentDashboardPage() {
               <RecentResults results={getRecentResults(attempts)} />
               <PerformanceSummary performance={getSubjectPerformance(attempts)} />
             </div>
+
+            <TeacherAssessments onSubmitted={() => setReloadKey((key) => key + 1)} />
           </>
         )}
       </div>
