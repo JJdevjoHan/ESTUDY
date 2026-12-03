@@ -23,22 +23,92 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import com.csit321G3.powertres.assessment.dto.AssessmentSubmitRequest;
+import com.csit321G3.powertres.assessment.dto.AssessmentSubmitResponse;
+import com.csit321G3.powertres.assessment.dto.AssessmentTakeResponse;
+import com.csit321G3.powertres.attempt.entity.AttemptEntity;
+import com.csit321G3.powertres.attempt.repository.AttemptRepository;
+import com.csit321G3.powertres.attempt.service.ScoreCalculator;
+import com.csit321G3.powertres.role.user.UserProfile;
+import com.csit321G3.powertres.role.user.UserRepository;
+import com.csit321G3.powertres.role.user.student.entity.StudentEntity;
+import com.csit321G3.powertres.role.user.student.repository.StudentRepository;
+
 @Service
 public class AssessmentService {
 
     private static final int MAX_TITLE = 255;
-
 private final AssessmentRepository assessments;
 private final SubjectRepository subjects;
 private final TeacherRepository teachers;
+private final AttemptRepository attempts;
+private final StudentRepository students;
+private final UserRepository users;
 
 public AssessmentService(AssessmentRepository assessments, SubjectRepository subjects,
-        TeacherRepository teachers) {
+        TeacherRepository teachers, AttemptRepository attempts,
+        StudentRepository students, UserRepository users) {
     this.assessments = assessments;
     this.subjects = subjects;
     this.teachers = teachers;
+    this.attempts = attempts;
+    this.students = students;
+    this.users = users;
 }
 
+    // student: the questions of one assessment without the right answers
+@Transactional(readOnly = true)
+public AssessmentTakeResponse getForStudent(Long assessmentId) {
+    AssessmentEntity a = findAssessment(assessmentId);
+    List<AssessmentTakeResponse.TakeQuestion> list = a.getQuestions().stream()
+            .map(q -> new AssessmentTakeResponse.TakeQuestion(q.getText(),
+                    List.of(q.getChoiceA(), q.getChoiceB(), q.getChoiceC(), q.getChoiceD())))
+            .toList();
+    return new AssessmentTakeResponse(a.getAssessmentId(), a.getTitle(), a.getSubject().getName(), list);
+}
+
+// student: check the answers and save the score as an attempt
+@Transactional
+public AssessmentSubmitResponse submit(Long assessmentId, AssessmentSubmitRequest req) {
+    if (req == null || req.userId() == null) {
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "userId is required");
+    }
+    UserProfile user = users.findById(req.userId())
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+    StudentEntity student = students.findByUser(user)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "Only students can take an assessment"));
+
+    AssessmentEntity a = findAssessment(assessmentId);
+    List<AssessmentQuestionEntity> list = a.getQuestions();
+    if (list.isEmpty()) {
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "This assessment has no questions yet.");
+    }
+
+    List<Integer> answers = req.answers() == null ? List.of() : req.answers();
+    int correct = 0;
+    boolean allAnswered = true;
+    for (int i = 0; i < list.size(); i++) {
+        Integer chosen = i < answers.size() ? answers.get(i) : null;
+        if (chosen == null || chosen < 0) {
+            allAnswered = false;
+        } else if (chosen == list.get(i).getAnswerIndex()) {
+            correct++;
+        }
+    }
+
+    int total = list.size();
+    double score = ScoreCalculator.percent(correct, total);
+    String status = allAnswered ? "Completed" : "Incomplete";
+
+    AttemptEntity attempt = attempts.save(
+            new AttemptEntity(student, a.getSubject().getName(), correct, total, score, status));
+    return new AssessmentSubmitResponse(attempt.getAttemptId(), correct, total, score, status);
+}
+
+private AssessmentEntity findAssessment(Long assessmentId) {
+    return assessments.findById(assessmentId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Assessment not found"));
+}
     @Transactional(readOnly = true)
     public List<AssessmentResponse> listForTeacher(Long teacherUserId) {
         if (teacherUserId == null) {
