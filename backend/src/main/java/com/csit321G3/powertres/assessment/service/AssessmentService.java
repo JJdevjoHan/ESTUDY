@@ -4,6 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import com.csit321G3.powertres.assessment.dto.AssessmentResultsResponse;
+import java.util.LinkedHashMap;
+import java.util.TreeMap;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -144,7 +147,7 @@ public class AssessmentService {
         for (int i = 0; i < list.size(); i++) {
             AssessmentQuestionEntity q = list.get(i);
             Integer chosen = chosenList.get(i);
-            rows.add(new AttemptAnswerEntity(attempt, i, q.getText(),
+                        rows.add(new AttemptAnswerEntity(attempt, a.getAssessmentId(), i, q.getText(),
                     chosen == null ? null : choiceText(q, chosen),
                     choiceText(q, q.getAnswerIndex()),
                     chosen != null && chosen == q.getAnswerIndex()));
@@ -153,7 +156,54 @@ public class AssessmentService {
 
         return new AssessmentSubmitResponse(attempt.getAttemptId(), correct, total, score, status);
     }
+        // teacher: who took one assessment and the questions missed most
+@Transactional(readOnly = true)
+public AssessmentResultsResponse results(Long assessmentId, Long teacherUserId) {
+    AssessmentEntity a = findAssessment(assessmentId);
+    if (teacherUserId == null || !a.getTeacherUserId().equals(teacherUserId)) {
+        throw new ResponseStatusException(HttpStatus.FORBIDDEN, "This assessment belongs to another teacher");
+    }
 
+    List<AttemptAnswerEntity> rows = attemptAnswers.findByAssessmentId(assessmentId);
+
+    // one line for each attempt
+    Map<Long, List<AttemptAnswerEntity>> byAttempt = rows.stream().collect(Collectors.groupingBy(
+            r -> r.getAttempt().getAttemptId(), LinkedHashMap::new, Collectors.toList()));
+    List<AssessmentResultsResponse.Taker> takers = new ArrayList<>();
+    for (List<AttemptAnswerEntity> group : byAttempt.values()) {
+        AttemptEntity at = group.get(0).getAttempt();
+        StudentEntity s = at.getStudent();
+        String name = ((s.getFirstName() == null ? "" : s.getFirstName()) + " "
+                + (s.getLastName() == null ? "" : s.getLastName())).trim();
+        takers.add(new AssessmentResultsResponse.Taker(at.getAttemptId(), name, at.getCorrect(),
+                at.getTotal(), at.getScore(), at.getStatus(), at.getDateTaken()));
+    }
+    takers.sort((x, y) -> y.dateTaken().compareTo(x.dateTaken()));
+
+    // one line for each question that someone got wrong
+    Map<Integer, List<AttemptAnswerEntity>> byQuestion = rows.stream().collect(Collectors.groupingBy(
+            AttemptAnswerEntity::getPosition, TreeMap::new, Collectors.toList()));
+    List<AssessmentResultsResponse.Mistake> mistakes = new ArrayList<>();
+    for (Map.Entry<Integer, List<AttemptAnswerEntity>> entry : byQuestion.entrySet()) {
+        List<AttemptAnswerEntity> list = entry.getValue();
+        List<AttemptAnswerEntity> wrong = list.stream().filter(r -> !r.isCorrect()).toList();
+        if (wrong.isEmpty()) {
+            continue;
+        }
+        Map<String, Long> counts = wrong.stream().collect(Collectors.groupingBy(
+                r -> r.getChosenAnswer() == null ? "No answer" : r.getChosenAnswer(), Collectors.counting()));
+        String commonWrong = counts.entrySet().stream()
+                .max(Map.Entry.comparingByValue()).get().getKey();
+        mistakes.add(new AssessmentResultsResponse.Mistake(entry.getKey() + 1,
+                list.get(0).getQuestionText(), wrong.size(), list.size(),
+                (int) Math.round(100.0 * wrong.size() / list.size()),
+                list.get(0).getCorrectAnswer(), commonWrong));
+    }
+    mistakes.sort((x, y) -> Integer.compare(y.wrongCount(), x.wrongCount()));
+
+    return new AssessmentResultsResponse(a.getAssessmentId(), a.getTitle(), a.getSubject().getName(),
+            a.getQuestions().size(), takers, mistakes);
+}
     @Transactional
     public AssessmentResponse create(AssessmentCreateRequest req) {
         if (req == null || req.teacherUserId() == null) {

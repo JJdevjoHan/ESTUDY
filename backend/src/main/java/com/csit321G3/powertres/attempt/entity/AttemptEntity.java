@@ -1,8 +1,7 @@
 package com.csit321G3.powertres.attempt.entity;
 
-import java.time.LocalDateTime;
-
-import com.csit321G3.powertres.role.user.student.entity.StudentEntity;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -14,51 +13,59 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
+// One answer of a student in a teacher assessment. The texts are copied so the teacher can still read them later.
 @Entity
-@Table(name = "assessment_attempt")
-public class AttemptEntity {
+@Table(name = "attempt_answer")
+public class AttemptAnswerEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long attemptId;
+    private Long answerId;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "student_id", nullable = false)
-    private StudentEntity student;
+    @JoinColumn(name = "attempt_id", nullable = false)
+    @OnDelete(action = OnDeleteAction.CASCADE)
+    private AttemptEntity attempt;
+
+    // which teacher assessment this answer belongs to
+    @Column(name = "assessment_id")
+    private Long assessmentId;
 
     @Column(nullable = false)
-    private String subject;
+    private int position;
 
-    private int correct;
-    private int total;
+    @Column(nullable = false, length = 1000)
+    private String questionText;
 
-    @Column(nullable = false)
-    private double score;          // percentage, 0 - 100
+    // empty when the student skipped the question
+    @Column(length = 500)
+    private String chosenAnswer;
 
-    @Column(nullable = false)
-    private String status;        
+    @Column(nullable = false, length = 500)
+    private String correctAnswer;
 
-    private LocalDateTime dateTaken = LocalDateTime.now();
+    @Column(name = "is_correct", nullable = false)
+    private boolean correct;
 
-    protected AttemptEntity() {
+    protected AttemptAnswerEntity() {
     }
 
-    public AttemptEntity(StudentEntity student, String subject, int correct, int total,
-                         double score, String status) {
-        this.student = student;
-        this.subject = subject;
+    public AttemptAnswerEntity(AttemptEntity attempt, Long assessmentId, int position, String questionText,
+                               String chosenAnswer, String correctAnswer, boolean correct) {
+        this.attempt = attempt;
+        this.assessmentId = assessmentId;
+        this.position = position;
+        this.questionText = questionText;
+        this.chosenAnswer = chosenAnswer;
+        this.correctAnswer = correctAnswer;
         this.correct = correct;
-        this.total = total;
-        this.score = score;
-        this.status = status;
     }
 
-    public Long getAttemptId() { return attemptId; }
-    public StudentEntity getStudent() { return student; }
-    public String getSubject() { return subject; }
-    public int getCorrect() { return correct; }
-    public int getTotal() { return total; }
-    public double getScore() { return score; }
-    public String getStatus() { return status; }
-    public LocalDateTime getDateTaken() { return dateTaken; }
+    public AttemptEntity getAttempt() { return attempt; }
+    public Long getAssessmentId() { return assessmentId; }
+    public int getPosition() { return position; }
+    public String getQuestionText() { return questionText; }
+    public String getChosenAnswer() { return chosenAnswer; }
+    public String getCorrectAnswer() { return correctAnswer; }
+    public boolean isCorrect() { return correct; }
 }

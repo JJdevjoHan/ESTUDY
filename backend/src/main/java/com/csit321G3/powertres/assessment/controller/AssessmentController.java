@@ -21,6 +21,7 @@ import com.csit321G3.powertres.assessment.service.AssessmentService;
 import com.csit321G3.powertres.assessment.dto.AssessmentSubmitRequest;
 import com.csit321G3.powertres.assessment.dto.AssessmentSubmitResponse;
 import com.csit321G3.powertres.assessment.dto.AssessmentTakeResponse;
+import com.csit321G3.powertres.assessment.dto.AssessmentResultsResponse;
 
 @RestController
 @RequestMapping("/api/assessment")
@@ -31,7 +32,12 @@ public class AssessmentController {
     public AssessmentController(AssessmentService service) {
         this.service = service;
     }
-
+    // teacher: who took one assessment and the most missed questions
+    @GetMapping("/getAssessmentResults/{assessmentId}")
+    public AssessmentResultsResponse getAssessmentResults(@PathVariable Long assessmentId,
+            @RequestParam Long teacherUserId) {
+        return service.results(assessmentId, teacherUserId);
+    }
     // teacher: my assessments, newest first
     @GetMapping("/getTeacherAssessments/{teacherUserId}")
     public List<AssessmentResponse> getTeacherAssessments(@PathVariable Long teacherUserId) {
