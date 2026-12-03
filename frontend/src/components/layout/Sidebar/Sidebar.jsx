@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import styles from './Sidebar.module.css';
 
-function NavItem({ item, activeKey, locked }) {
+function NavItem({ item, activeKey, locked, onNavigate }) {
     const Icon = item.icon;
     const isActive = item.key === activeKey;
     const isLink = Boolean(item.to) && (!locked || item.alwaysOn);
@@ -19,7 +19,12 @@ function NavItem({ item, activeKey, locked }) {
 
     if (isLink) {
         return (
-            <Link to={item.to} className={className} aria-current={isActive ? 'page' : undefined}>
+            <Link
+                to={item.to}
+                className={className}
+                aria-current={isActive ? 'page' : undefined}
+                onClick={onNavigate}
+            >
                 {content}
             </Link>
         );
@@ -48,43 +53,78 @@ export default function Sidebar({
     locked = false,
     lockedMessage = '',
     label = 'Main navigation',
+    collapsible = false,
+    isOpen = false,
+    onClose,
+    id,
 }) {
-    const className = [styles.sidebar, styles[theme], styles[side]].filter(Boolean).join(' ');
+    const className = [
+        styles.sidebar,
+        styles[theme],
+        styles[side],
+        collapsible && styles.collapsible,
+        collapsible && isOpen && styles.open,
+    ]
+        .filter(Boolean)
+        .join(' ');
+    const closeOnNavigate = collapsible ? onClose : undefined;
     const initial = (user?.fullName || '?').charAt(0).toUpperCase();
 
     return (
-        <aside className={className}>
-            {logo && (
-                <div className={styles.brand}>
-                    <img src={logo} alt={logoAlt} className={styles.logo} />
-                </div>
-            )}
+        <>
+            <aside id={id} className={className}>
+                {logo && (
+                    <div className={styles.brand}>
+                        <img src={logo} alt={logoAlt} className={styles.logo} />
+                    </div>
+                )}
 
-            {locked && lockedMessage && <p className={styles.notice}>{lockedMessage}</p>}
+                {locked && lockedMessage && <p className={styles.notice}>{lockedMessage}</p>}
 
-            <nav className={styles.nav} aria-label={label}>
-                {items.map((item) => (
-                    <NavItem key={item.key} item={item} activeKey={activeKey} locked={locked} />
-                ))}
-            </nav>
-
-            {(bottomItems.length > 0 || user) && (
-                <div className={styles.bottom}>
-                    {bottomItems.map((item) => (
-                        <NavItem key={item.key} item={item} activeKey={activeKey} locked={locked} />
+                <nav className={styles.nav} aria-label={label}>
+                    {items.map((item) => (
+                        <NavItem
+                            key={item.key}
+                            item={item}
+                            activeKey={activeKey}
+                            locked={locked}
+                            onNavigate={closeOnNavigate}
+                        />
                     ))}
+                </nav>
 
-                    {user && (
-                        <div className={styles.userCard}>
-                            <span className={styles.avatar} aria-hidden="true">{initial}</span>
-                            <div>
-                                <p className={styles.userName}>{user.fullName}</p>
-                                {user.roleLabel && <p className={styles.userRole}>{user.roleLabel}</p>}
+                {(bottomItems.length > 0 || user) && (
+                    <div className={styles.bottom}>
+                        {bottomItems.map((item) => (
+                            <NavItem
+                                key={item.key}
+                                item={item}
+                                activeKey={activeKey}
+                                locked={locked}
+                                onNavigate={closeOnNavigate}
+                            />
+                        ))}
+
+                        {user && (
+                            <div className={styles.userCard}>
+                                <span className={styles.avatar} aria-hidden="true">{initial}</span>
+                                <div>
+                                    <p className={styles.userName}>{user.fullName}</p>
+                                    {user.roleLabel && <p className={styles.userRole}>{user.roleLabel}</p>}
+                                </div>
                             </div>
-                        </div>
-                    )}
-                </div>
+                        )}
+                    </div>
+                )}
+            </aside>
+
+            {collapsible && (
+                <div
+                    className={[styles.backdrop, isOpen && styles.backdropOpen].filter(Boolean).join(' ')}
+                    onClick={onClose}
+                    aria-hidden="true"
+                />
             )}
-        </aside>
+        </>
     );
 }
