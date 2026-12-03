@@ -1,10 +1,5 @@
 package com.csit321G3.powertres.assessment.service;
 
-public class AssessmentService {
-    
-}
-package com.csit321G3.powertres.assessment.service;
-
 import java.util.List;
 
 import org.springframework.http.HttpStatus;

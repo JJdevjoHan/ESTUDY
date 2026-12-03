@@ -11,6 +11,7 @@ import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 
 // One subject made by one teacher. 
+@Entity
 @Table(name = "subject",
         uniqueConstraints = @UniqueConstraint(columnNames = { "teacher_user_id", "name" }))
 public class SubjectEntity {
