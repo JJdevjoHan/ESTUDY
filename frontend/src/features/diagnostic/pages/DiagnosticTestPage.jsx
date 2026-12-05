@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router-dom';
 import StudentLayout from '../../../components/layout/StudentLayout/StudentLayout.jsx';
 import useCurrentUser from '../../../hooks/useCurrentUser.js';
 import QuestionCard from '../components/QuestionCard/QuestionCard.jsx';
@@ -11,7 +12,9 @@ import styles from './DiagnosticTestPage.module.css';
 
 
 export default function DiagnosticTestPage() {
-  const test = useDiagnosticTest();
+  const [params] = useSearchParams();
+  const subject = params.get('subject') || DIAGNOSTIC_SUBJECT;
+  const test = useDiagnosticTest(subject);
   const { user } = useCurrentUser();
   const sidebarLocked = !user?.hasCompletedDiagnostic;
 
@@ -51,8 +54,7 @@ export default function DiagnosticTestPage() {
         <div className={styles.headerText}>
           <h1>Personalized Diagnostic Test</h1>
           <p>
-            {DIAGNOSTIC_SUBJECT}, adaptive difficulty. Question {test.currentIndex + 1} of{' '}
-            {test.total}
+            {subject}. Question {test.currentIndex + 1} of {test.total}
           </p>
           <div
             className={styles.progressTrack}

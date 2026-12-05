@@ -3,11 +3,13 @@ import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '../../../routes/paths.js';
 import {
   DIAGNOSTIC_MINUTES,
+  DIAGNOSTIC_SUBJECT,
   getQuestions,
   submitDiagnostic,
 } from '../services/diagnosticService.js';
 
-export default function useDiagnosticTest() {
+// `subject` is the subject chosen on the subject picker (falls back to the default subject).
+export default function useDiagnosticTest(subject = DIAGNOSTIC_SUBJECT) {
   const navigate = useNavigate();
 
   const [questions, setQuestions] = useState([]);
@@ -32,7 +34,7 @@ export default function useDiagnosticTest() {
   useEffect(() => {
     let cancelled = false;
 
-    getQuestions()
+    getQuestions(subject)
       .then((data) => {
         if (!cancelled) setQuestions(data);
       })
@@ -46,7 +48,7 @@ export default function useDiagnosticTest() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [subject]);
 
   const submit = useCallback(async () => {
     if (submittedRef.current) return;
@@ -55,7 +57,7 @@ export default function useDiagnosticTest() {
     setSubmitError('');
 
     try {
-      const result = await submitDiagnostic(answersRef.current);
+      const result = await submitDiagnostic(answersRef.current, subject);
       navigate(ROUTES.DIAGNOSTIC_RESULTS, { replace: true, state: { result } });
     } catch (error) {
       submittedRef.current = false;
@@ -63,7 +65,7 @@ export default function useDiagnosticTest() {
     } finally {
       setIsSubmitting(false);
     }
-  }, [navigate]);
+  }, [navigate, subject]);
 
   // Countdown starts once the questions are ready
   useEffect(() => {
