@@ -14,6 +14,7 @@ export const ROUTES = {
   DIAGNOSTIC: '/student/diagnostic',
   DIAGNOSTIC_TEST: '/student/diagnostic/test',
   DIAGNOSTIC_RESULTS: '/student/diagnostic/results',
+  DIAGNOSTIC_SUBJECTS: '/diagnostic/subjects',
 };
 
 export const registerPath = (role) => `/register/${role}`;

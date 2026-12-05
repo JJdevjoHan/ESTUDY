@@ -20,7 +20,7 @@ import ProfilePage from './features/profile/pages/ProfilePage.jsx';
 import AdminDashboardPage from './features/admin/pages/AdminDashboardPage.jsx';
 import AdminUsersPage from './features/admin/pages/AdminUsersPage.jsx';
 import { ADMIN_ROUTES } from './features/admin/routes/adminPaths.js';
-
+import DiagnosticTest from "./features/diagnostic/pages/DiagnosticTest";
 
 function App() {
   return (
@@ -40,6 +40,7 @@ function App() {
         <Route element={<RequireAuth />}>
           <Route path={ROUTES.PROFILE} element={<ProfilePage />} />
           <Route path={ROUTES.DIAGNOSTIC} element={<DiagnosticLandingPage />} />
+          <Route path={ROUTES.DIAGNOSTIC_SUBJECTS} element={<DiagnosticTest />} />
           <Route path={ROUTES.DIAGNOSTIC_TEST} element={<DiagnosticTestPage />} />
           <Route path={ROUTES.DIAGNOSTIC_RESULTS} element={<DiagnosticResultsPage />} />
         </Route>
