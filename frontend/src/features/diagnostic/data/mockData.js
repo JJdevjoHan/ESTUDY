@@ -1,6 +1,4 @@
-// Mock data for the diagnostic test.
-// Structure follows the ERD: Subject -> Subtopic -> Questions (+ one LearningMaterial per subtopic).
-// q(text, choices, correctIndex) is just a shortcut to keep this file short.
+
 const q = (text, choices, answer) => ({ text, choices, answer });
 
 export const program = "BSIT";

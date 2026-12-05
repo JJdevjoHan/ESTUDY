@@ -10,7 +10,7 @@ import QuestionNavigator from '../components/QuestionNavigator/QuestionNavigator
 import TestControls from '../components/TestControls/TestControls.jsx';
 import TestTimer from '../components/TestTimer/TestTimer.jsx';
 import styles from './DiagnosticTestPage.module.css';
-import { program, subjects } from './mockData';
+import { program, subjects } from '../data/mockData.js';
 import './DiagnosticTest.css';
 
 const MAX_SUBJECTS = 3;
