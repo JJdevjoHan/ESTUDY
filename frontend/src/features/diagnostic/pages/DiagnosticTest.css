@@ -1,0 +1,84 @@
+.dt {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.dt h2 {
+  margin-bottom: 8px;
+}
+
+.dt button {
+  padding: 10px 20px;
+  margin-top: 16px;
+  cursor: pointer;
+}
+
+.dt button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.dt-subjects {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.dt-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border: 1px solid rgba(128, 128, 128, 0.5);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.dt-selected {
+  border-color: #f59e0b;
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.dt-question {
+  margin: 16px 0;
+}
+
+.dt-choice {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 4px 0;
+  cursor: pointer;
+}
+
+.dt-result-row {
+  margin: 14px 0;
+}
+
+.dt-result-label {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.dt-bar {
+  height: 10px;
+  border-radius: 5px;
+  background: rgba(128, 128, 128, 0.3);
+  overflow: hidden;
+}
+
+.dt-bar-fill {
+  height: 100%;
+  background: #22c55e;
+}
+
+.dt-bar-fill.dt-weak {
+  background: #ef4444;
+}
+
+.dt-gap {
+  margin-top: 6px;
+  font-size: 0.9em;
+}
