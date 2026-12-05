@@ -1,9 +1,10 @@
 import { getCurrentUser, saveUser } from '../../auth/services/authService.js';
 import { API_BASE_URL } from '../../../config/api.js';
 
-export const DIAGNOSTIC_SUBJECT = 'Mathematics';
+// Fallback subject if none was picked on the subject picker.
+export const DIAGNOSTIC_SUBJECT = 'Java Programming';
 export const DIAGNOSTIC_MINUTES = 20;
-export const QUESTION_COUNT = 10;
+export const QUESTION_COUNT = 9;
 
 function requireApiUrl() {
   if (!API_BASE_URL) {
@@ -19,10 +20,10 @@ async function readResponse(response, fallbackMessage) {
   return data;
 }
 
-export async function getQuestions() {
+export async function getQuestions(subject = DIAGNOSTIC_SUBJECT) {
   requireApiUrl();
   const response = await fetch(
-    `${API_BASE_URL}/question/getQuestionsBySubject/${encodeURIComponent(DIAGNOSTIC_SUBJECT)}`
+    `${API_BASE_URL}/question/getQuestionsBySubject/${encodeURIComponent(subject)}`
   );
   const questions = await readResponse(response, 'Could not load the test. Refresh to try again.');
   if (!Array.isArray(questions)) {
@@ -31,7 +32,7 @@ export async function getQuestions() {
   return questions;
 }
 
-export async function submitDiagnostic(answers) {
+export async function submitDiagnostic(answers, subject = DIAGNOSTIC_SUBJECT) {
   requireApiUrl();
   const user = getCurrentUser();
   if (!user?.userId) {
@@ -41,7 +42,7 @@ export async function submitDiagnostic(answers) {
   const response = await fetch(`${API_BASE_URL}/attempt/postNewAttempt`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ userId: user.userId, subject: DIAGNOSTIC_SUBJECT, answers }),
+    body: JSON.stringify({ userId: user.userId, subject, answers }),
   });
   const result = await readResponse(response, 'Could not submit your test. Try again.');
 

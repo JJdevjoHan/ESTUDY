@@ -6,15 +6,15 @@ import { DIAGNOSTIC_MINUTES, QUESTION_COUNT } from '../services/diagnosticServic
 import styles from './DiagnosticLandingPage.module.css';
 
 
-
 export default function DiagnosticLandingPage() {
   const navigate = useNavigate();
   const { firstName, user } = useCurrentUser();
   const hasCompleted = Boolean(user?.hasCompletedDiagnostic);
 
   const handleStartTest = () => {
-    navigate(ROUTES.DIAGNOSTIC_TEST);
-  };
+  console.log('clicked, going to:', ROUTES.DIAGNOSTIC_SUBJECTS);
+  navigate(ROUTES.DIAGNOSTIC_SUBJECTS);
+};
 
   return (
     <StudentLayout sidebarLocked={!user?.hasCompletedDiagnostic}>

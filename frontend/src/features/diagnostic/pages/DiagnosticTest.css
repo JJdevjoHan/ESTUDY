@@ -1,0 +1,47 @@
+/* Only the subject picker uses this file. The test itself reuses the old design. */
+.dt {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.dt h2 {
+  margin-bottom: 8px;
+}
+
+.dt-subjects {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.dt-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  border: 1px solid rgba(128, 128, 128, 0.4);
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.dt-selected {
+  border-color: #7a1727;
+  background: rgba(122, 23, 39, 0.08);
+}
+
+.dt-start {
+  padding: 12px 28px;
+  border: 0;
+  border-radius: 10px;
+  background: #7a1727;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dt-start:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

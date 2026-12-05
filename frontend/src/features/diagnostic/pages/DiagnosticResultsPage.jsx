@@ -168,7 +168,7 @@ export default function DiagnosticResultsPage() {
 
   const handleRetake = () => {
     if (window.confirm(`Start the test now? The ${DIAGNOSTIC_MINUTES}-minute timer begins right away.`)) {
-      navigate(ROUTES.DIAGNOSTIC_TEST);
+      navigate(ROUTES.DIAGNOSTIC_SUBJECTS);
     }
   };
 
