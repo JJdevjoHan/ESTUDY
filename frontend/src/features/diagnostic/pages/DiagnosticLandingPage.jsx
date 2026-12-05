@@ -4,8 +4,6 @@ import useCurrentUser from '../../../hooks/useCurrentUser.js';
 import { ROUTES } from '../../../routes/paths.js';
 import { DIAGNOSTIC_MINUTES, QUESTION_COUNT } from '../services/diagnosticService.js';
 import styles from './DiagnosticLandingPage.module.css';
-import DIAGNOSTIC_SUBJECT from './DiagnosticTest.jsx';
-
 
 
 export default function DiagnosticLandingPage() {
@@ -14,8 +12,9 @@ export default function DiagnosticLandingPage() {
   const hasCompleted = Boolean(user?.hasCompletedDiagnostic);
 
   const handleStartTest = () => {
-    navigate(ROUTES.DIAGNOSTIC_SUBJECT);
-  };
+  console.log('clicked, going to:', ROUTES.DIAGNOSTIC_SUBJECTS);
+  navigate(ROUTES.DIAGNOSTIC_SUBJECTS);
+};
 
   return (
     <StudentLayout sidebarLocked={!user?.hasCompletedDiagnostic}>

@@ -20,7 +20,7 @@ import ProfilePage from './features/profile/pages/ProfilePage.jsx';
 import AdminDashboardPage from './features/admin/pages/AdminDashboardPage.jsx';
 import AdminUsersPage from './features/admin/pages/AdminUsersPage.jsx';
 import { ADMIN_ROUTES } from './features/admin/routes/adminPaths.js';
-import DiagnosticTest from "./features/diagnostic/pages/DiagnosticTest";
+import DiagnosticTest from './features/diagnostic/pages/DiagnosticTest.jsx';
 
 function App() {
   return (

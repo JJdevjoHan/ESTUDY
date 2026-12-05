@@ -12,9 +12,9 @@ export const ROUTES = {
   DASHBOARD_TEACHER: '/teacher/dashboard',
   DASHBOARD_ADMIN: '/admin/dashboard',
   DIAGNOSTIC: '/student/diagnostic',
+  DIAGNOSTIC_SUBJECTS: '/student/diagnostic/subjects',
   DIAGNOSTIC_TEST: '/student/diagnostic/test',
   DIAGNOSTIC_RESULTS: '/student/diagnostic/results',
-  DIAGNOSTIC_SUBJECTS: '/diagnostic/subjects',
 };
 
 export const registerPath = (role) => `/register/${role}`;
