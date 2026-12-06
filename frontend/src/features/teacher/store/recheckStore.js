@@ -11,6 +11,7 @@ const POLL_MS = 15000;
 const listeners = new Set();
 let snapshot = [];
 let timer = null;
+let owner = null;
 
 const shortDate = (value) =>
   value ? new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : null;
@@ -41,8 +42,18 @@ function notify() {
 }
 
 export async function refreshRechecks() {
+  const userId = getCurrentUser()?.userId;
+  if (!userId) return;
+
+  // a different teacher logged in on this browser: clear the other teacher's list
+  if (owner !== userId) {
+    owner = userId;
+    snapshot = [];
+    notify();
+  }
+
   try {
-    const response = await fetch(`${API_BASE_URL}/recheck/getAllRechecks`);
+    const response = await fetch(`${API_BASE_URL}/recheck/getTeacherRechecks/${userId}`);
     if (!response.ok) return;
     const data = await response.json();
     if (Array.isArray(data)) {
@@ -69,7 +80,7 @@ function subscribe(listener) {
   };
 }
 
-/** All re-check requests, newest first. Reloads while a teacher page is open. */
+/** The re-check requests of this teacher's students, newest first. Reloads while a teacher page is open. */
 export function useRechecks() {
   return useSyncExternalStore(subscribe, () => snapshot);
 }

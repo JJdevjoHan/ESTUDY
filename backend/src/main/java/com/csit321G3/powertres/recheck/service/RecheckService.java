@@ -1,7 +1,9 @@
 package com.csit321G3.powertres.recheck.service;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -10,6 +12,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.csit321G3.powertres.attempt.entity.AttemptEntity;
 import com.csit321G3.powertres.attempt.repository.AttemptRepository;
+import com.csit321G3.powertres.enrollment.repository.EnrollmentRepository;
 import com.csit321G3.powertres.recheck.dto.RecheckCreateRequest;
 import com.csit321G3.powertres.recheck.dto.RecheckResponse;
 import com.csit321G3.powertres.recheck.dto.RecheckReviewRequest;
@@ -33,14 +36,17 @@ public class RecheckService {
     private final StudentRepository students;
     private final TeacherRepository teachers;
     private final UserRepository users;
+    private final EnrollmentRepository enrollments;
 
     public RecheckService(RecheckRequestRepository rechecks, AttemptRepository attempts,
-                          StudentRepository students, TeacherRepository teachers, UserRepository users) {
+                          StudentRepository students, TeacherRepository teachers, UserRepository users,
+                          EnrollmentRepository enrollments) {
         this.rechecks = rechecks;
         this.attempts = attempts;
         this.students = students;
         this.teachers = teachers;
         this.users = users;
+        this.enrollments = enrollments;
     }
 
     // student sends a request for one of their attempts
@@ -90,6 +96,30 @@ public class RecheckService {
     @Transactional(readOnly = true)
     public List<RecheckResponse> listAll() {
         return rechecks.findAllByOrderByDateRequestedDesc().stream().map(this::toResponse).toList();
+    }
+
+    // requests of the students enrolled under this teacher (same subject), plus ones this teacher already reviewed
+    @Transactional(readOnly = true)
+    public List<RecheckResponse> listForTeacher(Long teacherUserId) {
+        TeacherEntity teacher = findTeacher(teacherUserId);
+        if (teacher == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "teacherUserId is required");
+        }
+
+        Set<String> enrolled = new HashSet<>();
+        enrollments.findByTeacher(teacher)
+                .forEach(e -> enrolled.add(e.getStudent().getStudentId() + "|" + e.getSubject().toLowerCase()));
+
+        return rechecks.findAllByOrderByDateRequestedDesc().stream()
+                .filter(r -> reviewedBy(r, teacher)
+                        || enrolled.contains(r.getStudent().getStudentId() + "|"
+                                + r.getAttempt().getSubject().toLowerCase()))
+                .map(this::toResponse)
+                .toList();
+    }
+
+    private boolean reviewedBy(RecheckRequestEntity r, TeacherEntity teacher) {
+        return r.getTeacher() != null && r.getTeacher().getTeacherId().equals(teacher.getTeacherId());
     }
 
     // teacher approves, rejects, or reopens a request

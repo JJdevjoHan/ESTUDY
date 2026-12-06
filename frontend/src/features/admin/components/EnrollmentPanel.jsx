@@ -39,11 +39,15 @@ export default function EnrollmentPanel({ users }) {
   }, []);
 
   const subjectsOf = (userId) => teacherSubjects[userId] ?? [];
-  const teachersForSubject = teachers.filter((t) => subjectsOf(t.userId).includes(subject));
+  const handles = (userId, name) =>
+    subjectsOf(userId).some((s) => s.toLowerCase() === name.toLowerCase());
+  const teachersForSubject = teachers.filter((t) => handles(t.userId, subject));
 
   async function toggleSubject(teacherUserId, name) {
     const current = subjectsOf(teacherUserId);
-    const next = current.includes(name) ? current.filter((s) => s !== name) : [...current, name];
+    const next = handles(teacherUserId, name)
+      ? current.filter((s) => s.toLowerCase() !== name.toLowerCase())
+      : [...current, name];
 
     setError('');
     setMessage('');
@@ -111,7 +115,7 @@ export default function EnrollmentPanel({ users }) {
                   <label key={name}>
                     <input
                       type="checkbox"
-                      checked={subjectsOf(t.userId).includes(name)}
+                      checked={handles(t.userId, name)}
                       onChange={() => toggleSubject(t.userId, name)}
                     />
                     {name}
