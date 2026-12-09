@@ -2,6 +2,7 @@ import { Search } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 
 import AdminLayout from '../components/AdminLayout.jsx';
+import EnrollmentPanel from '../components/EnrollmentPanel.jsx';
 import { getAdminUsers } from '../services/adminService.js';
 import { formatDate } from '../utils/format.js';
 import widgets from '../components/AdminWidgets.module.css';
@@ -46,6 +47,7 @@ export default function AdminUsersPage() {
       ) : !users ? (
         <p className={styles.loading} role="status">Loading users…</p>
       ) : (
+        <>
         <section className={widgets.resultsSection} aria-labelledby="admin-users-heading">
           <div className={widgets.sectionHeading}>
             <div>
@@ -116,6 +118,9 @@ export default function AdminUsersPage() {
             </table>
           </div>
         </section>
+
+        <EnrollmentPanel users={users} />
+        </>
       )}
     </AdminLayout>
   );

@@ -46,6 +46,12 @@ public class RecheckController {
         return service.listAll();
     }
 
+    // teacher: only the requests of their own students
+    @GetMapping("/getTeacherRechecks/{teacherUserId}")
+    public List<RecheckResponse> getTeacherRechecks(@PathVariable Long teacherUserId) {
+        return service.listForTeacher(teacherUserId);
+    }
+
     // teacher: approve / reject / reopen
     @PutMapping("/reviewRecheck/{requestId}")
     public RecheckResponse reviewRecheck(@PathVariable Long requestId, @RequestBody RecheckReviewRequest request) {
