@@ -16,6 +16,9 @@ import RecheckAction from '../components/RecheckAction.jsx';
 import RecheckModal from '../components/RecheckModal.jsx';
 import styles from './StudentPerformancePage.module.css';
 
+// Set to true to bring back the recheck request feature.
+const RECHECK_ENABLED = false;
+
 function formatDate(value, options = { dateStyle: 'medium' }) {
   if (!value) return '—';
   const date = new Date(value);
@@ -179,7 +182,7 @@ export default function StudentPerformancePage() {
   const studentId = dashboard?.student?.studentId;
 
   useEffect(() => {
-    if (!studentId) return undefined;
+    if (!RECHECK_ENABLED || !studentId) return undefined;
     const controller = new AbortController();
     getStudentRechecks(studentId, { signal: controller.signal })
       .then(setRechecks)
@@ -413,13 +416,13 @@ export default function StudentPerformancePage() {
                       <th scope="col">Score</th>
                       <th scope="col">Status</th>
                       <th scope="col">Date taken</th>
-                      <th scope="col">Recheck</th>
+                      {RECHECK_ENABLED && <th scope="col">Recheck</th>}
                     </tr>
                   </thead>
                   <tbody>
                     {recentAttempts.length === 0 ? (
                       <tr>
-                        <td colSpan="6">
+                        <td colSpan={RECHECK_ENABLED ? 6 : 5}>
                           {selectedSubject === 'all'
                             ? 'No assessment attempts yet.'
                             : `No ${selectedSubject} assessment attempts yet.`}
@@ -436,13 +439,15 @@ export default function StudentPerformancePage() {
                           </span>
                         </td>
                         <td>{formatDate(attempt.dateTaken)}</td>
-                        <td>
-                          <RecheckAction
-                            attempt={attempt}
-                            request={latestRecheckByAttempt.get(attempt.attemptId)}
-                            onRequest={setRecheckAttempt}
-                          />
-                        </td>
+                        {RECHECK_ENABLED && (
+                          <td>
+                            <RecheckAction
+                              attempt={attempt}
+                              request={latestRecheckByAttempt.get(attempt.attemptId)}
+                              onRequest={setRecheckAttempt}
+                            />
+                          </td>
+                        )}
                       </tr>
                     ))}
                   </tbody>
@@ -452,7 +457,7 @@ export default function StudentPerformancePage() {
 
             <ReviewProgress logs={reviewLogs} attempts={attempts} error={reviewError} />
 
-            <MyRecheckRequests requests={rechecks} error={recheckError} />
+            {RECHECK_ENABLED && <MyRecheckRequests requests={rechecks} error={recheckError} />}
           </>
         )}
 
