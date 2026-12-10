@@ -11,3 +11,5 @@ export default function PlaceholderPage({ title }) {
     </main>
   );
 }
+
+//not used yet, but this is use as a placeholder page for temporary pages that are not yet implemented.

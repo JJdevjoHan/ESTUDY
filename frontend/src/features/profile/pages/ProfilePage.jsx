@@ -244,6 +244,7 @@ export default function ProfilePage() {
   const [loadError, setLoadError] = useState('');
   const [student, setStudent] = useState(null);
   const [studentError, setStudentError] = useState('');
+  //ang profile ky gikan sa backend, so i set niya sa null ang initial state
 
   useEffect(() => {
     let cancelled = false;
@@ -264,6 +265,8 @@ export default function ProfilePage() {
         .catch((e) => {
           if (!cancelled) setStudentError(e.message);
         });
+        //i get niya ang student record from the backend
+        //if naay error sa backend, i set niya ang studentError state sa error message
     }
     return () => {
       cancelled = true;
@@ -277,6 +280,9 @@ export default function ProfilePage() {
         current ? { ...current, yearLevel: updated.yearLevel, section: updated.section } : current
       );
     }
+    //if ma save ang profile, i update niya ang profile state sa updated profile
+    //kung student, i update niya ang student state sa updated yearLevel ug section
+    //since editable man ang yearLevel  ug section, thus ma update ang student state sa updated yearLevel ug section
   };
 
   return (

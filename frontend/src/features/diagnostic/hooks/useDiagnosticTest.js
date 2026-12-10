@@ -8,10 +8,10 @@ import {
   submitDiagnostic,
 } from '../services/diagnosticService.js';
 
-// `subject` is the subject chosen on the subject picker (falls back to the default subject).
+//subject = default value if walay pilion sa subject picker
 export default function useDiagnosticTest(subject = DIAGNOSTIC_SUBJECT) {
   const navigate = useNavigate();
-
+//navigate para i redirect ang user sa lain nga page after sa submission sa test
   const [questions, setQuestions] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -21,41 +21,44 @@ export default function useDiagnosticTest(subject = DIAGNOSTIC_SUBJECT) {
   const [timeLeft, setTimeLeft] = useState(DIAGNOSTIC_MINUTES * 60);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
+  //9 ka useState, 2 ka useRef, 4 ka useEffect, 5 ka useCallback
 
-  // Refs let the timer's auto-submit read the latest answers without stale closures.
-  const answersRef = useRef(answers);
+  //ang useRef ky para latest value ang iya i store, so if e rerender ky ma remember japon niya ang latestvalue
+
+  const answersRef = useRef(answers); 
   const submittedRef = useRef(false);
 
   useEffect(() => {
     answersRef.current = answers;
   }, [answers]);
+  //ang useEffect nga naay dependency sa answers, so kung naay changes sa answers, i update niya ang answersRef.current sa latest value sa answers
 
-  // Load questions
+  //i load ang questions gikan sa backend kung mo mount ang component
   useEffect(() => {
-    let cancelled = false;
+    let cancelled = false; //initialize ang cancelled variable sa false, para ma check if na cancel ba ang request sa backend
 
     getQuestions(subject)
       .then((data) => {
         if (!cancelled) setQuestions(data);
-      })
+      }) //if wala gi cancel, i set ang questions state sa data nga gikan sa backend
       .catch((error) => {
         if (!cancelled) setLoadError(error.message || 'Could not load the test. Refresh to try again.');
-      })
+      }) //if wala gi cancel, i set ang loadError state sa error message nga gikan sa backend or default message
       .finally(() => {
         if (!cancelled) setIsLoading(false);
-      });
+      });//if wala gi cancel, i set ang isLoading state sa false
 
     return () => {
       cancelled = true;
     };
-  }, [subject]);
+  }, [subject]); //ang useEffect nga naay dependency sa subject, so kung naay changes sa subject, i re run niya ang effect
 
   const submit = useCallback(async () => {
     if (submittedRef.current) return;
     submittedRef.current = true;
-    setIsSubmitting(true);
+    setIsSubmitting(true); //if false ang submittedRef.current, i set niya sa true, para dili na ma submit ang test pag balik sa submit function
     setSubmitError('');
-
+    //ang submit function kay async, so mag return siya og promise(for the future use)
     try {
       const result = await submitDiagnostic(answersRef.current, subject);
       navigate(ROUTES.DIAGNOSTIC_RESULTS, { replace: true, state: { result } });
@@ -65,6 +68,7 @@ export default function useDiagnosticTest(subject = DIAGNOSTIC_SUBJECT) {
     } finally {
       setIsSubmitting(false);
     }
+    //if true ang submittedRef.current, i set niya sa false, para ma submit ang test pag balik sa submit function
   }, [navigate, subject]);
 
   // Countdown starts once the questions are ready
@@ -82,7 +86,7 @@ export default function useDiagnosticTest(subject = DIAGNOSTIC_SUBJECT) {
   useEffect(() => {
     if (!isLoading && !loadError && timeLeft === 0) submit();
   }, [timeLeft, isLoading, loadError, submit]);
-
+  //if ma abot ug 0 ang time ky ma auto submit ang test, which i call ang submit function
   const total = questions.length;
   const currentQuestion = questions[currentIndex] ?? null;
 
@@ -92,6 +96,9 @@ export default function useDiagnosticTest(subject = DIAGNOSTIC_SUBJECT) {
       setAnswers((prev) => ({ ...prev, [currentQuestion.id]: optionId }));
     },
     [currentQuestion]
+    //i set ang answer sa current question adto sa answer state
+    //gamit ang useCallback para ma cache niya ang exact memory referene sa function
+    //in simpler terms, ang useCallback kay para ma avoid ang unnecessary re-render sa component nga nag gamit sa function
   );
 
   const toggleFlag = useCallback(() => {
@@ -102,6 +109,7 @@ export default function useDiagnosticTest(subject = DIAGNOSTIC_SUBJECT) {
       else next[currentQuestion.id] = true;
       return next;
     });
+    //i toggle ang flag sa current question adto sa flagged state
   }, [currentQuestion]);
 
   const goTo = useCallback(
@@ -109,11 +117,14 @@ export default function useDiagnosticTest(subject = DIAGNOSTIC_SUBJECT) {
       if (index >= 0 && index < total) setCurrentIndex(index);
     },
     [total]
-  );
+  ); //in simpler terms, ang goTo function kay para mo navigate sa specific question base sa index nga gi pass sa function
+  //since ang questions kay array, so ang index kay 0 to total-1, so if ang index nga gi pass sa function kay less than 0 or greater than total-1, dili niya i set ang currentIndex state
 
   const goNext = useCallback(() => goTo(currentIndex + 1), [goTo, currentIndex]);
   const goPrevious = useCallback(() => goTo(currentIndex - 1), [goTo, currentIndex]);
-
+  //navigation ni sya sa questions, goNext for next question
+  //goPrevious for previous question, gamit ang goTo function para i set ang currentIndex state
+  //base sila sa currentIndex state
   return {
     questions,
     currentQuestion,
@@ -137,5 +148,8 @@ export default function useDiagnosticTest(subject = DIAGNOSTIC_SUBJECT) {
     goNext,
     goPrevious,
     submit,
+    //mao ni ang mga state ug functions nga i pang return sa components
+    //nga nag gamit sa useDiagnosticTest hook, para ma access nila ang state ug functions nga gi define sa hook
+    //btw useDiagnosticTest ky a custom hook
   };
 }

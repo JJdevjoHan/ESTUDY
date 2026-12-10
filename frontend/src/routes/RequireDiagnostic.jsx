@@ -24,6 +24,12 @@ export function RequireAuth() {
   }
 
   return <Outlet />;
+  //guard number 1
+  //ari mo agi ng mga route nga nag require og authentication
+  //if wala kay user or wala kay userId
+  //i redirect ka sa login page
+  // if student ka ug wala pa ka nakahuman sa diagnostic
+  // i redirect ka sa diagnostic page.
 }
 
 export function RequireRole({ role }) {
@@ -33,6 +39,12 @@ export function RequireRole({ role }) {
   if (user.role !== role) return <Navigate to={ROUTES.HOME} replace />;
 
   return <Outlet />;
+  //guard number 2
+  //ari mo agi ng mga route nga nag require og specific role
+  //if wala kay user or wala kay userId
+  //i redirect ka sa login page
+  //if dili ka parehas sa role nga gi require sa route
+  //i redirect ka sa home page.
 }
 
 export default function RequireDiagnostic() {
@@ -42,4 +54,10 @@ export default function RequireDiagnostic() {
   if (!user.hasCompletedDiagnostic) return <Navigate to={ROUTES.DIAGNOSTIC} replace />;
 
   return <Outlet />;
+  //guard number 3
+  //ari mo agi ng mga route nga nag require og diagnostic completion
+  //if wala kay user or wala kay userId
+  //i redirect ka sa login page
+  //if student ka ug wala pa ka nakahuman sa diagnostic
+  //i redirect ka sa diagnostic page.
 }
