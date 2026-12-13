@@ -12,21 +12,23 @@ import {
 export default function useDiagnosticTest(subject = DIAGNOSTIC_SUBJECT) {
   const navigate = useNavigate();
 //navigate para i redirect ang user sa lain nga page after sa submission sa test
-  const [questions, setQuestions] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [loadError, setLoadError] = useState('');
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [answers, setAnswers] = useState({}); // { questionId: optionId }
-  const [flagged, setFlagged] = useState({}); // { questionId: true }
-  const [timeLeft, setTimeLeft] = useState(DIAGNOSTIC_MINUTES * 60);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState('');
+  const [questions, setQuestions] = useState([]); //questions state kay array of questions nga gikan sa backend
+  const [isLoading, setIsLoading] = useState(true); //isLoading state kay boolean nga nag indicate kung nag load pa ba ang questions gikan sa backend
+  const [loadError, setLoadError] = useState(''); //loadError state kay string nga nag store sa error message kung naay error sa pag load sa questions gikan sa backend
+  const [currentIndex, setCurrentIndex] = useState(0); //currentIndex state kay number nga nag indicate sa current question nga gi display sa user
+  const [answers, setAnswers] = useState({}); //answers state kay object nga nag store sa answers sa user, ang key kay questionId ug ang value kay optionId
+  const [flagged, setFlagged] = useState({}); //flagged state kay object nga nag store sa flagged questions sa user, ang key kay questionId ug ang value kay boolean
+  const [timeLeft, setTimeLeft] = useState(DIAGNOSTIC_MINUTES * 60); //timeLeft state kay number nga nag indicate sa time left sa test in seconds, default value kay DIAGNOSTIC_MINUTES * 60
+  const [isSubmitting, setIsSubmitting] = useState(false); //isSubmitting state kay boolean nga nag indicate kung nag submit pa ba ang test sa backend
+  const [submitError, setSubmitError] = useState(''); //submitError state kay string nga nag store sa error message kung naay error sa pag submit sa test sa backend
   //9 ka useState, 2 ka useRef, 4 ka useEffect, 5 ka useCallback
 
   //ang useRef ky para latest value ang iya i store, so if e rerender ky ma remember japon niya ang latestvalue
 
-  const answersRef = useRef(answers); 
-  const submittedRef = useRef(false);
+  const answersRef = useRef(answers); //answersRef kay reference sa answers state, para ma access ang latest value sa answers state sa submit function
+  //ang useRef kay para ma store ang latest value sa answers state, so if e rerender ky ma remember japon niya ang latestvalue
+  //so kung e submit ang test, ma access niya ang latest value sa answers state nga gi store sa answersRef.current
+  const submittedRef = useRef(false); //submittedRef kay reference sa boolean nga nag indicate kung na submit na ba ang test, para ma prevent ang multiple submission sa test
 
   useEffect(() => {
     answersRef.current = answers;
