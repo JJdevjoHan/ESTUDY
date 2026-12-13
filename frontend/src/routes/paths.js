@@ -21,4 +21,4 @@ export const ROUTES = {
 export const registerPath = (role) => `/register/${role}`;
 //role - admin, student, teacher
 //get pd ni sya adto sa backend sa user controller
-//
+
