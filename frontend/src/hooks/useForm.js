@@ -1,5 +1,6 @@
 import { useState } from 'react';
-
+//custom hook nga mag manage sa form state ug validation
+//useForm kay mag return sa values, errors, handleChange, ug handleSubmit nga functions
 /**
  * form helper hook to manage form state and validation
  *

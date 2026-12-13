@@ -7,7 +7,7 @@ const DIAGNOSTIC_ROUTES = [
   ROUTES.DIAGNOSTIC_SUBJECTS,
   ROUTES.DIAGNOSTIC_TEST,
   ROUTES.DIAGNOSTIC_RESULTS,
-];
+]; //array of routes nga related sa diagnostic, para ma check kung ang current route kay usa sa mga diagnostic routes
 
 export function RequireAuth() {
   const user = authService.getCurrentUser?.() ?? null;
