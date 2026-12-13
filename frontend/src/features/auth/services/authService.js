@@ -50,7 +50,6 @@ export async function login({ email, password, rememberMe }) {
   if (!data.user?.userId) {
     throw new Error('The backend login response did not include an account ID.');
   }
-
   saveUser(data.user);
   return data;
 }
